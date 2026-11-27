@@ -48,11 +48,26 @@ async function resolveOrCreateClienteId(
   clienteId: string | undefined,
   clienteNome: string,
   telefone: string | undefined,
-): Promise<string | undefined> {
-  if (clienteId) return clienteId;
+): Promise<{ id?: string; nomeFinal: string }> {
+  const nomeEhNumerico = (v?: string | null) => /^\d{10,}$/.test((v || '').trim());
+  const nomeLimpo = clienteNome.trim();
+
+  if (clienteId) {
+    const { data: atual } = await supabaseAdmin.from('clientes').select('nome').eq('id', clienteId).maybeSingle();
+    const nomeAtual = (atual?.nome as string | null)?.trim() || '';
+    if (nomeAtual && !nomeEhNumerico(nomeAtual)) {
+      return { id: clienteId, nomeFinal: nomeAtual };
+    }
+    if (!nomeEhNumerico(nomeLimpo)) {
+      await supabaseAdmin.from('clientes').update({ nome: nomeLimpo }).eq('id', clienteId);
+      return { id: clienteId, nomeFinal: nomeLimpo };
+    }
+    return { id: clienteId, nomeFinal: nomeLimpo };
+  }
+
   const digits = (telefone || '').replace(/\D/g, '');
   const alvo = dddESufixo(digits);
-  if (!alvo.suffix) return undefined;
+  if (!alvo.suffix) return { nomeFinal: nomeLimpo };
 
   const { data: clientes } = await supabaseAdmin
     .from('clientes')
@@ -73,21 +88,30 @@ async function resolveOrCreateClienteId(
       ? comMesmoDdd
       : lista.filter((c) => c.telefone && phoneSuffix(String(c.telefone)) === alvo.suffix);
   let resolvedId: string | undefined;
+  let nomeFinal = nomeLimpo;
 
   if (matches.length === 1) {
     resolvedId = matches[0].id as string;
+    const nomeExistente = (matches[0].nome || '').trim();
+    if (nomeExistente && !nomeEhNumerico(nomeExistente)) {
+      nomeFinal = nomeExistente;
+    } else if (!nomeEhNumerico(nomeLimpo)) {
+      await supabaseAdmin.from('clientes').update({ nome: nomeLimpo }).eq('id', resolvedId);
+    }
   } else if (matches.length > 1) {
     const firstNames = matches.map((m) => firstWordNorm(String(m.nome || ''))).filter(Boolean);
     if (firstNames.length === matches.length && new Set(firstNames).size === 1) {
       const sorted = [...matches].sort((a, b) => String(b.nome || '').length - String(a.nome || '').length);
       resolvedId = sorted[0].id as string;
+      const nomeExistente = (sorted[0].nome || '').trim();
+      if (nomeExistente && !nomeEhNumerico(nomeExistente)) nomeFinal = nomeExistente;
     }
   }
 
   if (!resolvedId) {
     const { data: novoCliente } = await supabaseAdmin
       .from('clientes')
-      .insert([{ nome: clienteNome, telefone: digits, status: 'Ativo' }])
+      .insert([{ nome: nomeLimpo, telefone: digits, status: 'Ativo' }])
       .select('id')
       .single();
     if (novoCliente?.id) resolvedId = novoCliente.id as string;
@@ -96,12 +120,12 @@ async function resolveOrCreateClienteId(
   if (resolvedId) {
     await supabaseAdmin
       .from('whatsapp_contacts')
-      .update({ cliente_id: resolvedId })
+      .update({ cliente_id: resolvedId, ...(nomeFinal && !nomeEhNumerico(nomeFinal) ? { nome: nomeFinal } : {}) })
       .eq('telefone', digits)
       .is('cliente_id', null);
   }
 
-  return resolvedId;
+  return { id: resolvedId, nomeFinal };
 }
 
 /**
@@ -160,11 +184,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'horario_ocupado', motivo: 'Esse horário acabou de ser reservado.' }, { status: 409 });
     }
 
-    const resolvedClienteId = await resolveOrCreateClienteId(clienteId, clienteNome, telefone);
+    const { id: resolvedClienteId, nomeFinal } = await resolveOrCreateClienteId(clienteId, clienteNome, telefone);
 
     const payload = mapAgendamentoToBackend({
       clienteId: resolvedClienteId,
-      clienteNome,
+      clienteNome: nomeFinal,
       clienteAvatar,
       procedimento,
       status: 'Confirmado',

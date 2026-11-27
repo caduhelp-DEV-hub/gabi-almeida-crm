@@ -2009,7 +2009,7 @@ export default function SystemPage() {
               <span>Acesso seguro. Todos os dados são criptografados.</span>
             </div>
             <span>© 2026 Gabi Almeida Estética.</span>
-            <span>Desenvolvido: caduhelp-dev | Ver. 3.41.0</span>
+            <span>Desenvolvido: caduhelp-dev | Ver. 3.42.0</span>
           </div>
         </div>
       </div>
@@ -2946,6 +2946,12 @@ export default function SystemPage() {
                                               <div className="flex items-center gap-1.5 shrink-0">
                                                 <span className="font-bold text-[10px] leading-none">{appt.hora} - {formattedEndTime}</span>
                                                 <span className={`text-[6px] px-1 py-0.2 rounded-sm font-bold uppercase leading-none ${badgeBg}`}>{appt.status}</span>
+                                                {appt.origem === 'WHATSAPP_BOT' && (
+                                                  <span className="inline-flex items-center gap-0.5 text-[7px] px-1.5 py-0.5 rounded-full font-bold bg-primary/10 text-primary border border-primary/20 leading-none" title="Agendado pela Assistente Virtual (IA)">
+                                                    <span className="material-symbols-outlined text-[9px]">smart_toy</span>
+                                                    IA
+                                                  </span>
+                                                )}
                                                 {appt.valor !== undefined && appt.valor !== null && appt.valor > 0 && (
                                                   <span className="text-[9px] font-extrabold text-primary ml-auto">R$ {appt.valor}</span>
                                                 )}
@@ -3075,10 +3081,16 @@ export default function SystemPage() {
                                             <span className="material-symbols-outlined text-[12px]">delete</span>
                                           </button>
                                         </div>
-                                        <p className="text-[9px] font-bold opacity-80">
-                                          {appt.hora} ({durAppt}m)
+                                        <p className="text-[9px] font-bold opacity-80 flex items-center gap-1 flex-wrap">
+                                          <span>{appt.hora} ({durAppt}m)</span>
                                           {appt.valor !== undefined && appt.valor !== null && appt.valor > 0 && (
-                                            <span className="font-extrabold ml-1 font-sans">· R$ {appt.valor}</span>
+                                            <span className="font-extrabold font-sans">· R$ {appt.valor}</span>
+                                          )}
+                                          {appt.origem === 'WHATSAPP_BOT' && (
+                                            <span className="inline-flex items-center gap-0.5 text-[7px] px-1.5 py-0.5 rounded-full font-bold bg-primary/10 text-primary border border-primary/20 leading-none ml-auto" title="Agendado pela Assistente Virtual (IA)">
+                                              <span className="material-symbols-outlined text-[9px]">smart_toy</span>
+                                              IA
+                                            </span>
                                           )}
                                         </p>
                                         <p className="font-manrope text-[10px] font-extrabold mt-0.5 break-words max-w-full leading-tight">{appt.clienteNome}</p>
@@ -3214,7 +3226,15 @@ export default function SystemPage() {
                                   onClick={() => setAgendaView('diaria')}
                                   className={`p-3 bg-white-pure border border-outline-variant/50 rounded-xl hover:border-primary/40 transition-colors cursor-pointer ${categoryColorClass}`}
                                 >
-                                  <p className="text-[9px] font-bold">{appt.hora} - {appt.categoria}</p>
+                                  <p className="text-[9px] font-bold flex items-center justify-between gap-1">
+                                    <span>{appt.hora} - {appt.categoria}</span>
+                                    {appt.origem === 'WHATSAPP_BOT' && (
+                                      <span className="inline-flex items-center gap-0.5 text-[8px] px-1.5 py-0.5 rounded-full font-bold bg-primary/10 text-primary border border-primary/20 leading-none" title="Agendado pela Assistente Virtual (IA)">
+                                        <span className="material-symbols-outlined text-[10px]">smart_toy</span>
+                                        IA
+                                      </span>
+                                    )}
+                                  </p>
                                   <p className="font-manrope text-[12px] font-bold text-on-surface mt-0.5">{appt.clienteNome}</p>
                                   <p className="text-[10px] text-on-surface-variant">{appt.procedimento}</p>
                                 </div>
@@ -3362,6 +3382,12 @@ export default function SystemPage() {
                                         <p className="text-[13px] font-bold text-on-surface truncate">{appt.clienteNome}</p>
                                         <p className="text-[11px] text-on-surface-variant truncate">{appt.procedimento} • {appt.profissional}</p>
                                       </div>
+                                      {appt.origem === 'WHATSAPP_BOT' && (
+                                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-primary/10 text-primary border border-primary/20 flex-shrink-0" title="Agendado pela Assistente Virtual (IA)">
+                                          <span className="material-symbols-outlined text-[11px]">smart_toy</span>
+                                          IA
+                                        </span>
+                                      )}
                                       <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
                                         isConsult ? 'bg-tertiary-container/15 text-tertiary' : 'bg-secondary-container/20 text-[#745c00]'
                                       }`}>
@@ -7142,12 +7168,24 @@ export default function SystemPage() {
                   </div>
                   <div>
                     <h2 className="text-[18px] font-bold text-on-surface">Gabi Almeida Estética Sistema</h2>
-                    <p className="text-[13px] text-on-surface-variant font-bold">Versão atual: 3.41.0</p>
+                    <p className="text-[13px] text-on-surface-variant font-bold">Versão atual: 3.42.0</p>
                   </div>
                 </div>
 
                 <div className="space-y-4">
                   <h3 className="text-[14px] font-bold text-primary border-b border-outline-variant/30 pb-2">Histórico de Versões (Changelog)</h3>
+
+                  <div className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/50 mb-4">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="font-bold text-[14px] text-on-surface">Versão 3.42.0</span>
+                      <span className="text-[11px] font-bold text-on-surface-variant px-2 py-1 bg-surface-container rounded-lg">27 Novembro 2026</span>
+                    </div>
+                    <ul className="list-disc pl-5 space-y-1.5 text-[13px] text-on-surface-variant mt-3">
+                      <li><strong className="text-on-surface">Identificação Visual de Agendamentos da Assistente (IA):</strong> Agendamentos criados automaticamente pelo WhatsApp agora exibem um selo minimalista <code className="text-[12px]">IA</code> nas visualizações Diária, Semanal, Mensal e Lista da Agenda, diferenciando facilmente de agendamentos manuais.</li>
+                      <li><strong className="text-on-surface">Nomes e Telefones Reais no Cadastro Automático:</strong> Contatos recebidos via identificador privado (<code className="text-[12px]">@lid</code>) agora resolvem o nome e telefone reais do WhatsApp antes de criar ou vincular clientes e agendamentos no CRM, eliminando códigos numéricos na Agenda.</li>
+                      <li><strong className="text-on-surface">Menus e Horários nos 3 Períodos:</strong> Saudação inicial padronizada no menu, horários distribuídos entre Manhã, Tarde e Noite com opção personalizada para digitar, e encaminhamento automático de dúvidas para a Gabi.</li>
+                    </ul>
+                  </div>
 
                   <div className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/50 mb-4">
                     <div className="flex justify-between items-center mb-2">
