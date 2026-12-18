@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
       .select('*, clientes(id, nome, avatar)')
       .in('cliente_id', clienteIds)
       .gte('data', hojeSaoPauloISO())
-      .neq('status', 'Finalizado')
+      .not('status', 'in', '("Finalizado","Cancelado")')
       .order('data', { ascending: true })
       .order('hora', { ascending: true });
     if (error) throw new Error(error.message);

@@ -87,9 +87,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 /**
  * DELETE /api/bot/agendamentos/:id
  *
- * Cancela. Nao existe status "Cancelado" no sistema hoje (AgendamentoStatus
- * so tem Confirmado/Em Atendimento/Finalizado/Pendente) -- cancelar e
- * excluir o registro, igual ao botao de lixeira que a tela ja usa.
+ * Cancela o agendamento marcando status = 'Cancelado' para manter o histórico
+ * e alimentar a métrica de cancelamentos no Dashboard (sem bloquear o horário).
  */
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!isBotApiKeyValid(request)) {
@@ -102,7 +101,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     if (!existente) {
       return NextResponse.json({ error: 'Agendamento não encontrado.' }, { status: 404 });
     }
-    const { error } = await supabaseAdmin.from('agendamentos').delete().eq('id', id);
+    const { error } = await supabaseAdmin.from('agendamentos').update({ status: 'Cancelado' }).eq('id', id);
     if (error) throw new Error(error.message);
     return NextResponse.json({ ok: true });
   } catch (err: any) {

@@ -1,7 +1,7 @@
 'use client';
 import dynamic from 'next/dynamic';
 
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 const AnamneseForm = dynamic(() => import('../components/AnamneseForm'), { ssr: false });
 const SelecionarAnamneseModal = dynamic(() => import('../components/modals/SelecionarAnamneseModal'), { ssr: false });
@@ -77,10 +77,10 @@ import type {
 // Helpers for dynamic styling
 const getProcedureStyles = (procName: string) => {
   if (!procName) return { bg: 'hsl(0, 0%, 96%)', border: 'hsl(0, 0%, 85%)', text: 'hsl(0, 0%, 20%)', icon: 'spa' };
-  
+
   const mainProc = procName.split(' + ')[0];
   const nameLower = mainProc.toLowerCase();
-  
+
   let icon = 'spa';
   if (nameLower.includes('limpeza') || nameLower.includes('rosto') || nameLower.includes('facial')) icon = 'face_retouching_natural';
   else if (nameLower.includes('cílio') || nameLower.includes('cilio') || nameLower.includes('sobrancelha') || nameLower.includes('design')) icon = 'visibility';
@@ -96,7 +96,7 @@ const getProcedureStyles = (procName: string) => {
     hash = mainProc.charCodeAt(i) + ((hash << 5) - hash);
   }
   const hue = Math.abs(hash) % 360;
-  
+
   return {
     bg: `hsl(${hue}, 80%, 94%)`,
     border: `hsl(${hue}, 80%, 85%)`,
@@ -118,16 +118,16 @@ const getProfessionalColor = (name: string) => {
 
 export default function SystemPage() {
   // Global Modal State
-  const [dialogState, setDialogState] = useState<{isOpen: boolean, type: 'alert' | 'confirm', message: string, onConfirm?: () => void}>({isOpen: false, type: 'alert', message: ''});
-  const showAlert = (message: string) => setDialogState({isOpen: true, type: 'alert', message});
-  const showConfirm = (message: string, onConfirm: () => void) => setDialogState({isOpen: true, type: 'confirm', message, onConfirm});
-  
+  const [dialogState, setDialogState] = useState<{ isOpen: boolean, type: 'alert' | 'confirm', message: string, onConfirm?: () => void }>({ isOpen: false, type: 'alert', message: '' });
+  const showAlert = (message: string) => setDialogState({ isOpen: true, type: 'alert', message });
+  const showConfirm = (message: string, onConfirm: () => void) => setDialogState({ isOpen: true, type: 'confirm', message, onConfirm });
+
   // Auth state
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [appUsers, setAppUsers] = useState<AppUser[]>([]);
-  
+
   // Login form state
   const [loginUsername, setLoginUsername] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -139,8 +139,8 @@ export default function SystemPage() {
   const [performancePeriod, setPerformancePeriod] = useState<'mes_atual' | '30_dias' | '7_dias'>('mes_atual');
   const [performanceContabilizarDespesas, setPerformanceContabilizarDespesas] = useState(false);
   const [selectedCashFlowDay, setSelectedCashFlowDay] = useState<any>(null);
-  
-  const [despesas, setDespesas] = useState<{id: string, descricao: string, valor: number, data: string, categoria: string, status: string}[]>([]);
+
+  const [despesas, setDespesas] = useState<{ id: string, descricao: string, valor: number, data: string, categoria: string, status: string }[]>([]);
   const [isDespesaModalOpen, setIsDespesaModalOpen] = useState(false);
   const [newDespesa, setNewDespesa] = useState({ descricao: '', valor: '', data: dataLocalISO(), categoria: 'Outros', status: 'Pago' });
 
@@ -149,7 +149,7 @@ export default function SystemPage() {
   const [mensagensPredefinidas, setMensagensPredefinidas] = useState<any[]>([]);
   const [isMsgModalOpen, setIsMsgModalOpen] = useState(false);
   const [editingMsg, setEditingMsg] = useState<any | null>(null);
-  
+
   // Agenda View Control (Diária / Semanal / Mensal)
   const [agendaView, setAgendaView] = useState<'diaria' | 'semanal' | 'mensal' | 'lista'>('diaria');
   const [isNewUserModalOpen, setIsNewUserModalOpen] = useState<boolean>(false);
@@ -157,7 +157,7 @@ export default function SystemPage() {
   const [newUserAvatarUploading, setNewUserAvatarUploading] = useState<boolean>(false);
   const [editingUser, setEditingUser] = useState<AppUser | null>(null);
   const [editingAppointment, setEditingAppointment] = useState<Agendamento | null>(null);
-  
+
   // Perfil / Menu
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false);
@@ -166,7 +166,7 @@ export default function SystemPage() {
   const [isPatientModalOpen, setIsPatientModalOpen] = useState<boolean>(false);
   const [editingPatientId, setEditingPatientId] = useState<string | null>(null);
   const [newPatAvatar, setNewPatAvatar] = useState<string>('');
-  const [newApptStatus, setNewApptStatus] = useState<'Confirmado' | 'Em Atendimento' | 'Finalizado' | 'Pendente'>('Confirmado');
+  const [newApptStatus, setNewApptStatus] = useState<'Confirmado' | 'Em Atendimento' | 'Finalizado' | 'Pendente' | 'Cancelado'>('Confirmado');
 
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
   const [editingService, setEditingService] = useState<Servico | null>(null);
@@ -223,7 +223,7 @@ export default function SystemPage() {
   }, []);
 
   // Search state (unified search experience across views)
-  
+
   // Professionals derived from DB users (active only) - synced with CRUD de usuários
   const professionals = appUsers
     .filter(u => u.status === 'active')
@@ -293,7 +293,7 @@ export default function SystemPage() {
   const [activeLightboxImage, setActiveLightboxImage] = useState<string>('');
   const [isComparing, setIsComparing] = useState<boolean>(false);
   const [compareSelectedIds, setCompareSelectedIds] = useState<string[]>([]);
-  const [pendingEvolutionPhoto, setPendingEvolutionPhoto] = useState<{file: File, base64: string} | null>(null);
+  const [pendingEvolutionPhoto, setPendingEvolutionPhoto] = useState<{ file: File, base64: string } | null>(null);
   const [editingPhoto, setEditingPhoto] = useState<EvolutionPhoto | null>(null);
   // Incrementa quando a tabela clientes muda, para recarregar os detalhes abertos.
   const [versaoClientes, setVersaoClientes] = useState(0);
@@ -353,7 +353,7 @@ export default function SystemPage() {
 
   // Dynamic metrics helpers
   const todayStr = agendaNavDate.toLocaleDateString('pt-BR'); // DD/MM/YYYY
-  const [,, todayYear] = todayStr.split('/');
+  const [, , todayYear] = todayStr.split('/');
   const [, todayMonth] = todayStr.split('/');
 
   // Utility to parse dates like "YYYY-MM-DD" or "DD/MM/YYYY" to Date object
@@ -375,9 +375,9 @@ export default function SystemPage() {
   // Finance: Receitas
   // 1. Receitas de Cobrancas avulsas (desde 2026)
   const validCobrancas = transactions.filter(t => parseAnyDate(t.data) >= cutoffDate && t.valor > 0);
-  
+
   // 2. Receitas de Agendamentos Finalizados (desde 2026)
-  const validAgendamentosFin = appointments.filter(a => 
+  const validAgendamentosFin = appointments.filter(a =>
     parseAnyDate(a.data) >= cutoffDate
   );
 
@@ -421,7 +421,7 @@ export default function SystemPage() {
     const today = new Date();
     let start = new Date();
     let end = new Date();
-    
+
     if (performancePeriod === 'mes_atual') {
       start = new Date(today.getFullYear(), today.getMonth(), 1);
       end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
@@ -432,7 +432,7 @@ export default function SystemPage() {
       start = new Date(today);
       start.setDate(today.getDate() - 7);
     }
-    
+
     return { start, end };
   };
 
@@ -459,6 +459,7 @@ export default function SystemPage() {
   const effortDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
   const effortAtendimentos = perfAppts.filter(a => a.status === 'Finalizado' || a.status === 'Confirmado' || a.status === 'Em Atendimento').length;
   const effortClients = new Set(perfAppts.filter(a => a.status === 'Finalizado' || a.status === 'Confirmado' || a.status === 'Em Atendimento').map(a => a.clienteId || a.clienteNome)).size;
+  const effortCancelados = perfAppts.filter(a => a.status === 'Cancelado').length;
 
   // Balanço Financeiro
   let perfReceita = 0;
@@ -500,7 +501,7 @@ export default function SystemPage() {
   perfAppts.forEach(a => {
     if (a.status !== 'Finalizado' && a.status !== 'Confirmado') return;
     const procs = a.procedimento.split(' + ');
-    
+
     let totalDefaultPrice = 0;
     const procPrices = procs.map(pName => {
       const s = services.find(srv => srv.nome === pName);
@@ -514,7 +515,7 @@ export default function SystemPage() {
     procs.forEach((pName, idx) => {
       const defaultPrice = procPrices[idx].defaultPrice;
       const share = totalDefaultPrice > 0 ? (defaultPrice / totalDefaultPrice) * actualTotalValue : (actualTotalValue / procs.length);
-      
+
       if (!serviceRevenueMap[pName]) {
         serviceRevenueMap[pName] = { count: 0, total: 0 };
       }
@@ -541,7 +542,7 @@ export default function SystemPage() {
 
   // Fluxo de Caixa Diário
   const cashFlowMap: Record<string, { date: Date; dateStr: string; receita: number; despesa: number; items: any[] }> = {};
-  
+
   transactions.forEach(t => {
     const dVal = parseAnyDate(t.data);
     const dayKey = dataLocalISO(dVal);
@@ -686,13 +687,14 @@ export default function SystemPage() {
     // Draw effort metrics inside cards
     const cardY = 135;
     const cardH = 80;
-    const cardW = 150;
-    const spacing = 25;
-    
+    const cardW = 114;
+    const spacing = 14;
+
     const effortData = [
       { label: 'Dias no Período', val: `${effortDays} Dias`, icon: '📅' },
       { label: 'Atendimentos', val: `${effortAtendimentos}`, icon: '🧳' },
-      { label: 'Clientes Atendidos', val: `${effortClients}`, icon: '👥' }
+      { label: 'Clientes Atendidos', val: `${effortClients}`, icon: '👥' },
+      { label: 'Cancelados', val: `${effortCancelados}`, icon: '❌' }
     ];
 
     effortData.forEach((item, i) => {
@@ -771,7 +773,7 @@ export default function SystemPage() {
     const distance = currentDay === 0 ? -6 : 1 - currentDay;
     const monday = new Date(today);
     monday.setDate(today.getDate() + distance);
-    
+
     const days = [];
     const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
     for (let i = 0; i < 7; i++) {
@@ -879,10 +881,10 @@ export default function SystemPage() {
   const { leaders: commissionLeaders, total: commissionsToPay } = getDynamicCommissions();
 
   // Active Alerts state derived from inventory
-  
+
   const currentDateStr = new Date().toLocaleDateString('en-CA'); // local YYYY-MM-DD
   const todaysAppointments = appointments.filter(a => a.data === currentDateStr && a.status !== 'Finalizado');
-  
+
   const criticalAlerts = [
     ...inventory.filter(i => i.quantity <= i.minQuantity).map(i => ({
       id: `inv-${i.id}`,
@@ -924,27 +926,27 @@ export default function SystemPage() {
       const { error } = await supabase.from('clientes').update({ historico: newHistorico }).eq('id', patientId);
       if (error) throw error;
       setPatients(prev => prev.map(p => p.id === patientId ? { ...p, historico: newHistorico } : p));
-      
+
     } catch (err: any) {
       showAlert('Erro ao excluir: ' + err.message);
     }
   };
 
-  
+
   const handleScheduleReturn = async (daysToAdd: number) => {
     if (!currentUser) return;
     const date = new Date();
     date.setDate(date.getDate() + daysToAdd);
-    
+
     // Weekend rule
     if (date.getDay() === 6) { // Saturday
       date.setDate(date.getDate() + 2);
     } else if (date.getDay() === 0) { // Sunday
       date.setDate(date.getDate() + 1);
     }
-    
+
     const formattedDate = dataLocalISO(date);
-    
+
     const patientName = patients.find(p => p.id === selectedPatientId)?.nome || 'Paciente';
     const patientAvatar = patients.find(p => p.id === selectedPatientId)?.avatar || '';
 
@@ -988,7 +990,7 @@ export default function SystemPage() {
       const { error } = await supabase.from('clientes').update({ historico: newHistorico }).eq('id', patientId);
       if (error) throw error;
       setPatients(prev => prev.map(p => p.id === patientId ? { ...p, historico: newHistorico } : p));
-      
+
       setEditingTimelineItemId(null);
     } catch (err: any) {
       showAlert('Erro ao atualizar: ' + err.message);
@@ -1080,7 +1082,7 @@ export default function SystemPage() {
     const title = formData.get('title') as string;
     const trigger_type = formData.get('trigger_type') as string;
     const contentText = formData.get('content') as string;
-    
+
     try {
       if (editingMsg?.id) {
         const { data, error } = await supabase.from('mensagens_predefinidas').update({ title, trigger_type, content: contentText }).eq('id', editingMsg.id).select();
@@ -1192,7 +1194,7 @@ export default function SystemPage() {
       if (appts) {
         const todayStr = new Date().toLocaleDateString('en-CA');
         const validAppts = appts.filter((a: any) => a.cliente_id && a.clientes);
-        
+
         // Auto-finalize past appointments
         const hasOutdated = validAppts.some((a: any) => a.data && a.data < todayStr && a.status !== 'Finalizado');
         if (hasOutdated) {
@@ -1204,7 +1206,7 @@ export default function SystemPage() {
             .then((res: any) => {
               if (res.error) console.error("Error auto-finalizing appointments:", res.error);
             });
-          
+
           setAppointments(
             validAppts.map((a: any) => {
               const mapped = mapAgendamentoToFrontend(a);
@@ -1391,11 +1393,11 @@ export default function SystemPage() {
         setPatients(prev => prev.map(p =>
           p.id === data.id
             ? {
-                ...p,
-                fotoAntes: data.foto_antes || '',
-                fotoDepois: data.foto_depois || '',
-                fotosEvolucao: data.fotos_evolucao || []
-              }
+              ...p,
+              fotoAntes: data.foto_antes || '',
+              fotoDepois: data.foto_depois || '',
+              fotosEvolucao: data.fotos_evolucao || []
+            }
             : p
         ));
 
@@ -1457,6 +1459,7 @@ export default function SystemPage() {
         continue;
       }
       const conflita = appointments.some(a => {
+        if (a.status === 'Cancelado') return false;
         if (a.data !== occDate) return false;
         if (a.profissional !== profissional) return false;
         const durA = getServiceDuration(a.procedimento);
@@ -1507,7 +1510,8 @@ export default function SystemPage() {
       return;
     }
 
-    const hasConflict = appointments.some(a => {
+    const hasConflict = newApptStatus !== 'Cancelado' && appointments.some(a => {
+      if (a.status === 'Cancelado') return false;
       if (a.data !== newApptDate) return false;
       if (a.profissional !== newApptProfessional) return false;
       if (editingAppointment && a.id === editingAppointment.id) return false;
@@ -1528,7 +1532,7 @@ export default function SystemPage() {
           .update(mapAgendamentoToBackend(apptData))
           .eq('id', editingAppointment.id);
         if (error) throw error;
-        
+
         if (newApptStatus === 'Confirmado') {
           await supabase
             .from('whatsapp_lembretes')
@@ -1583,28 +1587,28 @@ export default function SystemPage() {
     setConflictError('');
     try {
       if (!currentUser?.username) throw new Error('Usuário não autenticado.');
-      
+
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: currentUser.username, password: conflictPassword })
       });
-      
+
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Senha incorreta.');
-      
+
       const finalApptData = {
         ...conflictPendingData,
         notas: '[CONFLITO] ' + (conflictPendingData.notas || '')
       };
-      
+
       if (editingAppointment) {
         const { error } = await supabase
           .from('agendamentos')
           .update(mapAgendamentoToBackend(finalApptData))
           .eq('id', editingAppointment.id);
         if (error) throw error;
-        
+
         if (finalApptData.status === 'Confirmado') {
           await supabase
             .from('whatsapp_lembretes')
@@ -1774,7 +1778,7 @@ export default function SystemPage() {
 
   // Search state (unified search experience across views)
   const [searchQuery, setSearchQuery] = useState('');
-  
+
   // Clientes Tab specific state
   const [clientesSearchQuery, setClientesSearchQuery] = useState('');
   const [clientesSortOrder, setClientesSortOrder] = useState<'asc' | 'desc'>('asc');
@@ -1786,7 +1790,7 @@ export default function SystemPage() {
 
   // Filter and sort patients specifically for the Clientes tab
   const clientesTabPatients = patients
-    .filter(p => 
+    .filter(p =>
       p.nome.toLowerCase().includes(clientesSearchQuery.toLowerCase()) ||
       p.status.toLowerCase().includes(clientesSearchQuery.toLowerCase())
     )
@@ -1842,7 +1846,7 @@ export default function SystemPage() {
       reader.onload = (e) => {
         if (!e.target?.result) return reject('Failed to read file');
         if (typeof e.target.result !== 'string') return reject('Invalid file type');
-        
+
         // If it's a PDF or non-image, skip compression
         if (!file.type.startsWith('image/')) {
           return resolve(e.target.result);
@@ -1853,17 +1857,17 @@ export default function SystemPage() {
           const canvas = document.createElement('canvas');
           let width = img.width;
           let height = img.height;
-          
+
           if (width > maxWidth) {
             height = Math.round((height * maxWidth) / width);
             width = maxWidth;
           }
-          
+
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext('2d');
           if (!ctx) return resolve(e.target?.result as string);
-          
+
           ctx.drawImage(img, 0, 0, width, height);
           resolve(canvas.toDataURL('image/jpeg', 0.8));
         };
@@ -1896,7 +1900,7 @@ export default function SystemPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError('');
-    
+
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
@@ -1904,11 +1908,11 @@ export default function SystemPage() {
         body: JSON.stringify({ username: loginUsername, password: loginPassword })
       });
       const data = await res.json();
-      
+
       if (!res.ok) {
         throw new Error(data.error || 'Erro na autenticação.');
       }
-      
+
       if (data.user) {
         setCurrentUser(mapUserToFrontend(data.user));
         setIsAuthenticated(true);
@@ -1949,74 +1953,74 @@ export default function SystemPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="bg-surface-container-lowest text-on-surface font-sans h-[100dvh] flex flex-col items-center justify-center p-4 relative" style={{backgroundImage: 'radial-gradient(circle at top, rgba(163,34,216,0.05), transparent 60%)'}}>
+      <div className="bg-surface-container-lowest text-on-surface font-sans h-[100dvh] flex flex-col items-center justify-center p-4 relative" style={{ backgroundImage: 'radial-gradient(circle at top, rgba(163,34,216,0.05), transparent 60%)' }}>
         <div className="max-w-md w-full bg-white-pure rounded-3xl p-10 border border-outline-variant/60 shadow-xl relative z-10 flex flex-col items-center">
-           <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6">
-             <span className="material-symbols-outlined text-3xl">spa</span>
-           </div>
-           
-           <div className="text-center mb-8">
-              <h1 className="font-manrope text-2xl font-black text-on-surface uppercase tracking-tight">Gabi Almeida</h1>
-              <p className="font-manrope text-[11px] tracking-[0.2em] font-bold text-on-surface-variant uppercase mt-1">Estética Avançada</p>
-           </div>
-           
-           <form onSubmit={handleLogin} className="w-full flex flex-col space-y-5" suppressHydrationWarning>
-              <div>
-                <label className="block text-[12px] font-bold text-on-surface-variant mb-1.5 ml-1">Usuário / Email</label>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-50 text-[20px]">person</span>
-                  <input 
-                    type="text" 
-                    value={loginUsername}
-                    onChange={(e) => setLoginUsername(e.target.value)}
-                    className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl pl-11 pr-4 py-3 placeholder:text-on-surface-variant/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[14px]"
-                    placeholder="Ex: admin"
-                    suppressHydrationWarning
-                  />
-                </div>
-              </div>
-              
-              <div>
-                <label className="block text-[12px] font-bold text-on-surface-variant mb-1.5 ml-1">Senha</label>
-                <div className="relative">
-                  <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-50 text-[20px]">lock</span>
-                  <input 
-                    type="password" 
-                    value={loginPassword}
-                    onChange={(e) => setLoginPassword(e.target.value)}
-                    className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl pl-11 pr-4 py-3 placeholder:text-on-surface-variant/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[14px]"
-                    placeholder="••••••••"
-                    suppressHydrationWarning
-                  />
-                </div>
-              </div>
+          <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6">
+            <span className="material-symbols-outlined text-3xl">spa</span>
+          </div>
 
-              {loginError && (
-                <div className="bg-error/10 border border-error/20 rounded-lg p-3 flex items-start gap-2">
-                  <span className="material-symbols-outlined text-error text-[18px]">error</span>
-                  <p className="text-[12px] text-error font-medium">{loginError}</p>
-                </div>
-              )}
+          <div className="text-center mb-8">
+            <h1 className="font-manrope text-2xl font-black text-on-surface uppercase tracking-tight">Gabi Almeida</h1>
+            <p className="font-manrope text-[11px] tracking-[0.2em] font-bold text-on-surface-variant uppercase mt-1">Estética Avançada</p>
+          </div>
 
-              <button type="submit" className="w-full bg-primary hover:bg-primary/90 text-on-primary font-bold py-3.5 rounded-xl shadow-md transition-all active:scale-95 text-[14px] mt-2">
-                Acessar Plataforma
-              </button>
-           </form>
-           
-           <div className="absolute -bottom-16 left-0 w-full px-6 flex flex-col items-center text-center text-[11px] font-bold text-on-surface-variant/50 space-y-1">
+          <form onSubmit={handleLogin} className="w-full flex flex-col space-y-5" suppressHydrationWarning>
+            <div>
+              <label className="block text-[12px] font-bold text-on-surface-variant mb-1.5 ml-1">Usuário / Email</label>
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-50 text-[20px]">person</span>
+                <input
+                  type="text"
+                  value={loginUsername}
+                  onChange={(e) => setLoginUsername(e.target.value)}
+                  className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl pl-11 pr-4 py-3 placeholder:text-on-surface-variant/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[14px]"
+                  placeholder="Ex: admin"
+                  suppressHydrationWarning
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[12px] font-bold text-on-surface-variant mb-1.5 ml-1">Senha</label>
+              <div className="relative">
+                <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-50 text-[20px]">lock</span>
+                <input
+                  type="password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl pl-11 pr-4 py-3 placeholder:text-on-surface-variant/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[14px]"
+                  placeholder="••••••••"
+                  suppressHydrationWarning
+                />
+              </div>
+            </div>
+
+            {loginError && (
+              <div className="bg-error/10 border border-error/20 rounded-lg p-3 flex items-start gap-2">
+                <span className="material-symbols-outlined text-error text-[18px]">error</span>
+                <p className="text-[12px] text-error font-medium">{loginError}</p>
+              </div>
+            )}
+
+            <button type="submit" className="w-full bg-primary hover:bg-primary/90 text-on-primary font-bold py-3.5 rounded-xl shadow-md transition-all active:scale-95 text-[14px] mt-2">
+              Acessar Plataforma
+            </button>
+          </form>
+
+          <div className="absolute -bottom-16 left-0 w-full px-6 flex flex-col items-center text-center text-[11px] font-bold text-on-surface-variant/50 space-y-1">
             <div className="flex items-center gap-1">
               <span className="material-symbols-outlined text-[14px]">lock</span>
               <span>Acesso seguro. Todos os dados são criptografados.</span>
             </div>
             <span>© 2026 Gabi Almeida Estética.</span>
-            <span>Desenvolvido: caduhelp-dev | Ver. 3.42.0</span>
+            <span>Desenvolvido: caduhelp-dev | Ver. 3.43.0</span>
           </div>
         </div>
       </div>
     );
   }
 
-  
+
   const addDespesa = async (e: React.FormEvent) => {
     e.preventDefault();
     const { data, error } = await supabase.from('despesas').insert({
@@ -2026,7 +2030,7 @@ export default function SystemPage() {
       categoria: newDespesa.categoria,
       status: newDespesa.status
     }).select();
-    
+
     if (error) {
       showAlert('Erro ao adicionar despesa: ' + error.message);
     } else if (data) {
@@ -2050,7 +2054,7 @@ export default function SystemPage() {
 
   return (
     <div className="bg-background text-on-surface font-sans overflow-hidden h-[100dvh] flex relative">
-      
+
       {/* Modal de edicao de foto do prontuario */}
       <EditarFotoModal
         foto={editingPhoto}
@@ -2109,10 +2113,10 @@ export default function SystemPage() {
 
       {/* 2. Top Header and Main Section */}
       <main className="main-content flex-1 flex flex-col h-full overflow-hidden relative">
-        
+
         {/* TopNavBar Shell */}
         <header className="h-16 md:h-20 w-full flex justify-between items-center px-4 md:px-8 bg-white-pure/60 backdrop-blur-xl border-b border-outline-variant z-20 relative gap-4">
-          
+
           <button
             onClick={() => setIsMobileMenuOpen(true)}
             aria-label="Abrir menu"
@@ -2132,21 +2136,21 @@ export default function SystemPage() {
           <div className="flex items-center flex-1 max-w-xl hidden sm:flex">
             <div className="relative w-full group">
               <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant opacity-60">search</span>
-              <input 
+              <input
                 id="search-input"
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
                   currentTab === 'clientes' ? 'Buscar cliente por nome...' :
-                  currentTab === 'financeiro' ? 'Buscar transações por descrição ou categoria...' :
-                  'Buscar clientes, relatórios...'
+                    currentTab === 'financeiro' ? 'Buscar transações por descrição ou categoria...' :
+                      'Buscar clientes, relatórios...'
                 }
                 className="w-full pl-12 pr-4 py-2.5 bg-[#f7f3f0] border-none rounded-full font-sans text-[14px] focus:ring-1 focus:ring-primary/40 focus:outline-none placeholder:text-on-surface-variant/50"
                 suppressHydrationWarning
               />
               {searchQuery && (
-                <button 
+                <button
                   onClick={() => setSearchQuery('')}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-[18px] text-outline hover:text-primary"
                 >
@@ -2158,10 +2162,10 @@ export default function SystemPage() {
 
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-4 text-on-surface-variant">
-              
+
               {/* Notifications Dropdown trigger */}
               <div className="relative block">
-                <button 
+                <button
                   id="notif-bell"
                   onClick={() => setIsAlertNotificationOpen(!isAlertNotificationOpen)}
                   className="relative p-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer"
@@ -2171,7 +2175,7 @@ export default function SystemPage() {
                     <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full animate-bounce"></span>
                   )}
                 </button>
-                
+
                 {isAlertNotificationOpen && (
                   <div className="absolute right-4 sm:right-0 mt-3 w-[calc(100vw-2rem)] sm:w-80 bg-surface-container-lowest border border-outline-variant rounded-2xl p-4 shadow-xl z-50">
                     <div className="flex justify-between items-center mb-4 pb-2 border-b border-outline-variant/50">
@@ -2189,7 +2193,7 @@ export default function SystemPage() {
                         </div>
                       ))}
                     </div>
-                    <button 
+                    <button
                       onClick={() => { setIsAlertNotificationOpen(false); }}
                       className="w-full mt-4 text-center text-[12px] font-bold text-primary hover:underline"
                     >
@@ -2202,13 +2206,13 @@ export default function SystemPage() {
               <button onClick={() => setCurrentTab('agenda')} className="hidden sm:block p-2 hover:text-primary transition-colors cursor-pointer" title="Histórico da Studio">
                 <span className="material-symbols-outlined">history</span>
               </button>
-              
-              <button 
+
+              <button
                 onClick={() => {
                   setCurrentTab('clientes');
                   setSelectedPatientId('p1');
-                }} 
-                className="hidden sm:block p-2 hover:text-primary transition-colors cursor-pointer" 
+                }}
+                className="hidden sm:block p-2 hover:text-primary transition-colors cursor-pointer"
                 title="Mensagens do Sistema"
               >
                 <span className="material-symbols-outlined">chat_bubble</span>
@@ -2219,7 +2223,7 @@ export default function SystemPage() {
 
             {/* User Profile */}
             <div className="relative">
-              <div 
+              <div
                 className="flex items-center gap-3 cursor-pointer group"
                 onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
                 title="Meu Perfil"
@@ -2229,9 +2233,9 @@ export default function SystemPage() {
                   <p className="text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold mt-1">{currentUser?.role}</p>
                 </div>
                 {currentUser?.avatar && !currentUser.avatar.includes('dicebear') ? (
-                  <Image width={500} height={500} unoptimized 
-                    alt="Perfil" 
-                    className="w-10 h-10 rounded-full object-cover border-2 border-primary/20 transition-all hover:border-primary shrink-0" 
+                  <Image width={500} height={500} unoptimized
+                    alt="Perfil"
+                    className="w-10 h-10 rounded-full object-cover border-2 border-primary/20 transition-all hover:border-primary shrink-0"
                     src={currentUser.avatar} sizes="(max-width: 768px) 100vw, 500px"
                   />
                 ) : (
@@ -2240,17 +2244,17 @@ export default function SystemPage() {
                   </div>
                 )}
               </div>
-              
+
               {isProfileMenuOpen && (
                 <div className="absolute right-4 sm:right-0 mt-3 w-[calc(100vw-2rem)] sm:w-56 bg-white-pure rounded-2xl shadow-xl border border-outline-variant py-2 z-50 animate-fade-in text-[13px] font-sans">
-                  <button 
+                  <button
                     onClick={() => { setIsProfileMenuOpen(false); setIsEditProfileModalOpen(true); }}
                     className="w-full text-left px-4 py-2.5 hover:bg-surface-container flex items-center gap-3 text-on-surface"
                   >
                     <span className="material-symbols-outlined text-[18px] opacity-70">person</span>
                     Editar Perfil
                   </button>
-                  <button 
+                  <button
                     onClick={() => { setIsProfileMenuOpen(false); setIsChangePasswordModalOpen(true); }}
                     className="w-full text-left px-4 py-2.5 hover:bg-surface-container flex items-center gap-3 text-on-surface"
                   >
@@ -2258,10 +2262,10 @@ export default function SystemPage() {
                     Trocar Senha
                   </button>
                   <div className="h-[1px] w-full bg-outline-variant my-1"></div>
-                  <button 
+                  <button
                     onClick={() => {
-                       setIsProfileMenuOpen(false);
-                       handleLogout();
+                      setIsProfileMenuOpen(false);
+                      handleLogout();
                     }}
                     className="w-full text-left px-4 py-2.5 hover:bg-error/10 flex items-center gap-3 text-error transition-colors"
                   >
@@ -2298,35 +2302,35 @@ export default function SystemPage() {
         {/* 4. Agenda Tab Canvas */}
         {currentTab === 'agenda' && (
           <section className="flex-1 overflow-hidden flex flex-col p-0 lg:p-8 bg-surface select-none relative">
-            
+
             {/* Mobile-Only Header and Calendar */}
             <div className="lg:hidden flex flex-col w-full bg-white-pure border-b border-outline-variant sticky top-0 z-30">
               {/* Header: ☰ | [Semanal] [Mensal] | 🔍 */}
               <div className="h-14 flex items-center justify-between px-4">
-                <button 
+                <button
                   onClick={() => setIsMobileMenuOpen(true)}
-            aria-label="Abrir menu"
+                  aria-label="Abrir menu"
                   className="p-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer flex items-center justify-center -ml-2"
                 >
                   <span className="material-symbols-outlined text-[24px]">menu</span>
                 </button>
 
                 <div className="flex p-1 bg-surface-container rounded-full border border-outline-variant/60 select-none">
-                  <button 
+                  <button
                     onClick={() => setAgendaView('semanal')}
                     className={`px-4 py-1 rounded-full text-[12px] font-bold transition-all cursor-pointer h-9 flex items-center justify-center min-w-[70px] ${agendaView !== 'mensal' ? 'bg-[#7B2FBE] text-white-pure shadow-sm' : 'text-on-surface-variant'}`}
                   >
                     Semana
                   </button>
-                  <button 
+                  <button
                     onClick={() => setAgendaView('mensal')}
                     className={`px-4 py-1 rounded-full text-[12px] font-bold transition-all cursor-pointer h-9 flex items-center justify-center min-w-[70px] ${agendaView === 'mensal' ? 'bg-[#7B2FBE] text-white-pure shadow-sm' : 'text-on-surface-variant'}`}
                   >
                     Mês
                   </button>
-                  </div>
+                </div>
 
-                <button 
+                <button
                   onClick={() => setIsMobileSearchOpen(true)}
                   className="p-2 text-on-surface-variant hover:text-primary transition-colors cursor-pointer flex items-center justify-center -mr-2"
                 >
@@ -2338,7 +2342,7 @@ export default function SystemPage() {
               {agendaView !== 'mensal' && (
                 <div className="flex flex-col bg-white-pure pt-2 pb-3 px-4 border-t border-outline-variant/30 select-none">
                   <div className="flex justify-between items-center mb-2">
-                    <button 
+                    <button
                       onClick={() => {
                         const newDate = new Date(agendaNavDate);
                         newDate.setDate(newDate.getDate() - 7);
@@ -2351,7 +2355,7 @@ export default function SystemPage() {
                     <span className="font-manrope text-[11px] font-black uppercase tracking-wider text-primary">
                       {agendaNavDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).toUpperCase()}
                     </span>
-                    <button 
+                    <button
                       onClick={() => {
                         const newDate = new Date(agendaNavDate);
                         newDate.setDate(newDate.getDate() + 7);
@@ -2362,7 +2366,7 @@ export default function SystemPage() {
                       <span className="material-symbols-outlined text-[18px]">chevron_right</span>
                     </button>
                   </div>
-                  
+
                   {/* 7 Columns: Dom-Sáb */}
                   <div className="grid grid-cols-7 gap-1 text-center">
                     {(() => {
@@ -2386,19 +2390,18 @@ export default function SystemPage() {
                       }
 
                       return days.map((day, idx) => (
-                        <div 
-                          key={idx} 
+                        <div
+                          key={idx}
                           onClick={() => setAgendaNavDate(day.dateObject)}
                           className="flex flex-col items-center cursor-pointer py-1"
                         >
                           <span className="text-[10px] text-outline font-bold uppercase tracking-tight mb-1">{day.label}</span>
-                          <span className={`w-8 h-8 flex items-center justify-center rounded-full text-[13px] font-bold transition-all ${
-                            day.isSelected 
-                              ? 'bg-[#7B2FBE] text-white-pure shadow-sm' 
-                              : day.isToday 
-                                ? 'text-[#7B2FBE] border border-[#7B2FBE]' 
+                          <span className={`w-8 h-8 flex items-center justify-center rounded-full text-[13px] font-bold transition-all ${day.isSelected
+                              ? 'bg-[#7B2FBE] text-white-pure shadow-sm'
+                              : day.isToday
+                                ? 'text-[#7B2FBE] border border-[#7B2FBE]'
                                 : 'text-on-surface hover:bg-surface-container/50'
-                          }`}>
+                            }`}>
                             {day.dayNum}
                           </span>
                         </div>
@@ -2408,40 +2411,40 @@ export default function SystemPage() {
                 </div>
               )}
             </div>
-            
+
             {/* Calendar Controls */}
             <div className="hidden lg:flex justify-between items-end mb-6">
               <div className="space-y-3">
                 <h2 className="font-manrope text-headline-md font-bold text-on-surface flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-[20px] sm:text-[26px]">
-                  <span className="material-symbols-outlined text-primary" style={{fontVariationSettings: "'FILL' 1"}}>calendar_today</span>
+                  <span className="material-symbols-outlined text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>calendar_today</span>
                   Agenda Diária Studio
                   <span className="date-header text-on-surface-variant font-normal text-[15px] sm:ml-2">Quinta-feira, 24 de Outubro, 2023</span>
                 </h2>
-                
+
                 <div className="flex items-center gap-3">
                   <div className="view-toggle flex p-1 bg-surface-container rounded-full border border-outline-variant/60 select-none">
-                    <button 
+                    <button
                       onClick={() => setAgendaView('diaria')}
                       className={`px-5 py-1.5 rounded-full text-label-md text-[12px] font-bold transition-all cursor-pointer ${agendaView === 'diaria' ? 'bg-[#7B2FBE] text-white-pure shadow-sm' : 'text-on-surface-variant hover:text-primary'}`}
                     >
                       Dia
                     </button>
-                    <button 
+                    <button
                       onClick={() => setAgendaView('semanal')}
                       className={`px-5 py-1.5 rounded-full text-label-md text-[12px] font-bold transition-all cursor-pointer ${agendaView === 'semanal' ? 'bg-[#7B2FBE] text-white-pure shadow-sm' : 'text-on-surface-variant hover:text-primary'}`}
                     >
                       Semana
                     </button>
-                    <button 
+                    <button
                       onClick={() => setAgendaView('mensal')}
                       className={`px-5 py-1.5 rounded-full text-label-md text-[12px] font-bold transition-all cursor-pointer ${agendaView === 'mensal' ? 'bg-[#7B2FBE] text-white-pure shadow-sm' : 'text-on-surface-variant hover:text-primary'}`}
                     >
                       Mês
                     </button>
-                    </div>
-                  
+                  </div>
+
                   <div className="h-6 w-[1px] bg-outline-variant"></div>
-                  
+
                   {/* Dynamic Practitioner Avatars (from DB users) */}
                   <div className="flex -space-x-2">
                     {professionals.slice(0, 3).map((prof) => (
@@ -2475,7 +2478,7 @@ export default function SystemPage() {
                     <span className="w-2.5 h-2.5 rounded-full bg-secondary-container"></span>
                     <span className="text-label-md text-[11px] font-semibold text-on-surface-variant">Estética</span>
                   </div>
-                  
+
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-tertiary-container"></span>
                     <span className="text-label-md text-[11px] font-semibold text-on-surface-variant">Consulta</span>
@@ -2501,17 +2504,21 @@ export default function SystemPage() {
                     <span className="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
                     <span className="text-label-md text-[11px] font-semibold text-on-surface-variant">Pendente</span>
                   </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                    <span className="text-label-md text-[11px] font-semibold text-on-surface-variant">Cancelado</span>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Split layout: Sidebar Left / Main Schedule Right */}
             <div className="flex-1 overflow-hidden flex gap-4">
-              
+
               {/* Agenda Sidebar (240px) */}
               <aside className="hidden lg:block w-60 flex-shrink-0 sticky top-20 self-start max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
                 <div className="bg-white-pure rounded-3xl border border-outline-variant/60 shadow-sm p-4 space-y-5">
-                  
+
                   {/* Profissionais */}
                   <div>
                     <p className="text-[10px] text-outline font-extrabold uppercase tracking-widest mb-3">Profissionais</p>
@@ -2570,9 +2577,9 @@ export default function SystemPage() {
                   <div>
                     <p className="text-[10px] text-outline font-extrabold uppercase tracking-widest mb-2">Status</p>
                     <div className="space-y-1.5">
-                      {['todos', 'Confirmado', 'Em Atendimento', 'Finalizado', 'Pendente'].map(st => {
+                      {['todos', 'Confirmado', 'Em Atendimento', 'Finalizado', 'Pendente', 'Cancelado'].map(st => {
                         const isActive = selectedStatusFilter === st;
-                        const statusColor = st === 'Confirmado' ? 'bg-amber-500' : st === 'Em Atendimento' ? 'bg-cyan-500' : st === 'Finalizado' ? 'bg-emerald-500' : st === 'Pendente' ? 'bg-slate-400' : 'bg-outline';
+                        const statusColor = st === 'Confirmado' ? 'bg-amber-500' : st === 'Em Atendimento' ? 'bg-cyan-500' : st === 'Finalizado' ? 'bg-emerald-500' : st === 'Pendente' ? 'bg-slate-400' : st === 'Cancelado' ? 'bg-rose-500' : 'bg-outline';
                         return (
                           <button
                             key={st}
@@ -2595,10 +2602,11 @@ export default function SystemPage() {
                     const formattedMonth = String(agendaNavDate.getMonth() + 1).padStart(2, '0');
                     const dateStr = `${agendaNavDate.getFullYear()}-${formattedMonth}-${formattedDay}`;
                     const dayAppts = appointments.filter(a => a.data === dateStr);
-                    
+
                     let totalRev = 0;
                     let occupiedMins = 0;
                     dayAppts.forEach(appt => {
+                      if (appt.status === 'Cancelado') return;
                       const svc = services.find(s => s.nome === appt.procedimento);
                       if (svc) {
                         totalRev += Number(svc.preco || 0);
@@ -2608,7 +2616,7 @@ export default function SystemPage() {
                       }
                     });
                     const occupation = Math.min(100, Math.round((occupiedMins / 540) * 100)); // Considera 9h de trabalho (540min)
-                    
+
                     return (
                       <div className="pt-3 border-t border-outline-variant/40 space-y-3">
                         <p className="text-[10px] text-outline font-extrabold uppercase tracking-widest">Métricas do Dia</p>
@@ -2618,7 +2626,7 @@ export default function SystemPage() {
                           </div>
                           <div className="min-w-0">
                             <p className="text-[10px] text-on-surface-variant leading-tight">Faturamento Estimado</p>
-                            <p className="font-bold text-[13px] text-primary truncate">R$ {totalRev.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</p>
+                            <p className="font-bold text-[13px] text-primary truncate">R$ {totalRev.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</p>
                           </div>
                         </div>
                         <div className="flex gap-3 items-center">
@@ -2638,7 +2646,7 @@ export default function SystemPage() {
 
               {/* Main Schedule Container */}
               <div className="flex-1 min-w-0 bg-white-pure rounded-3xl border border-outline-variant shadow-sm overflow-hidden flex flex-col">
-                
+
                 {/* Compact Weekly Calendar (desktop) */}
                 {agendaView !== 'mensal' && (
                   <div className="hidden lg:flex flex-col bg-white-pure pt-3 pb-3 px-4 border-b border-outline-variant/30 select-none">
@@ -2701,13 +2709,12 @@ export default function SystemPage() {
                             className="flex flex-col items-center cursor-pointer py-1"
                           >
                             <span className="text-[10px] text-outline font-bold uppercase tracking-tight mb-1">{day.label}</span>
-                            <span className={`w-8 h-8 flex items-center justify-center rounded-full text-[13px] font-bold transition-all ${
-                              day.isSelected
+                            <span className={`w-8 h-8 flex items-center justify-center rounded-full text-[13px] font-bold transition-all ${day.isSelected
                                 ? 'bg-[#7B2FBE] text-white-pure shadow-sm'
                                 : day.isToday
                                   ? 'text-[#7B2FBE] border border-[#7B2FBE]'
                                   : 'text-on-surface hover:bg-surface-container/50'
-                            }`}>
+                              }`}>
                               {day.dayNum}
                             </span>
                             <span className={`w-1 h-1 rounded-full mt-1 ${day.hasAppt ? 'bg-primary' : 'bg-transparent'}`}></span>
@@ -2800,7 +2807,7 @@ export default function SystemPage() {
                       const END_HOUR = 19;
                       const HOUR_HEIGHT = SLOT_HEIGHT * 2;
                       const TOTAL_SLOTS = (END_HOUR - START_HOUR) * 2;
-                      const slots = Array.from({length: TOTAL_SLOTS + 1}, (_, i) => {
+                      const slots = Array.from({ length: TOTAL_SLOTS + 1 }, (_, i) => {
                         const h = START_HOUR + Math.floor(i / 2);
                         const m = (i % 2) * 30;
                         const label = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
@@ -2901,7 +2908,9 @@ export default function SystemPage() {
                                             ? 'bg-cyan-500 text-white-pure'
                                             : appt.status === 'Confirmado'
                                               ? 'bg-amber-500 text-white-pure'
-                                              : 'bg-slate-400 text-white-pure';
+                                              : appt.status === 'Cancelado'
+                                                ? 'bg-rose-500 text-white-pure'
+                                                : 'bg-slate-400 text-white-pure';
 
                                         const isConflicted = appt.notas?.includes('[CONFLITO]');
                                         const bgStyle = isConflicted
@@ -3043,10 +3052,11 @@ export default function SystemPage() {
                                     const styles = getProcedureStyles(appt.procedimento);
                                     let cardClass = 'border-l-4 p-2 rounded-lg relative hover:shadow-sm transition-all cursor-pointer leading-tight';
                                     let dynamicStyle: any = {};
-                                    
+
                                     const durAppt = getServiceDuration(appt.procedimento);
                                     const apptIndex = appointments.findIndex(a => a.id === appt.id);
-                                    const isConflicted = appointments.some((a, idx) => {
+                                    const isConflicted = appt.status !== 'Cancelado' && appointments.some((a, idx) => {
+                                      if (a.status === 'Cancelado') return false;
                                       if (idx >= apptIndex || a.data !== appt.data) return false;
                                       const durA = getServiceDuration(a.procedimento);
                                       return checkTimeOverlap(a.hora.slice(0, 5), durA, appt.hora.slice(0, 5), durAppt);
@@ -3057,8 +3067,8 @@ export default function SystemPage() {
                                       dynamicStyle = { backgroundColor: styles.bg, borderColor: styles.border, color: styles.text };
                                     }
                                     return (
-                                      <div 
-                                        key={appt.id} 
+                                      <div
+                                        key={appt.id}
                                         onClick={(e) => {
                                           e.stopPropagation();
                                           const client = patients.find(p => p.nome.toLowerCase() === appt.clienteNome.toLowerCase() || p.id === appt.clienteId);
@@ -3165,7 +3175,7 @@ export default function SystemPage() {
                         {Array.from({ length: new Date(agendaNavDate.getFullYear(), agendaNavDate.getMonth(), 1).getDay() }).map((_, index) => (
                           <div key={`empty-${index}`} className="aspect-square"></div>
                         ))}
-                        
+
                         {/* Days of the month */}
                         {Array.from({ length: new Date(agendaNavDate.getFullYear(), agendaNavDate.getMonth() + 1, 0).getDate() }).map((_, index) => {
                           const dayNum = index + 1;
@@ -3175,14 +3185,13 @@ export default function SystemPage() {
                           const dateStr = `${agendaNavDate.getFullYear()}-${formattedMonth}-${formattedDay}`;
                           const dayAppts = appointments.filter(appt => appt.data === dateStr);
                           const hasAppt = dayAppts.length > 0;
-                          
+
                           return (
-                            <button 
+                            <button
                               key={dayNum}
                               onClick={() => setAgendaNavDate(new Date(agendaNavDate.getFullYear(), agendaNavDate.getMonth(), dayNum))}
-                              className={`aspect-square rounded-2xl flex flex-col items-center justify-center relative cursor-pointer transition-all ${
-                                isSelected ? 'bg-[#7B2FBE] text-white-pure shadow-md font-bold' : 'hover:bg-surface-container text-on-surface'
-                              }`}
+                              className={`aspect-square rounded-2xl flex flex-col items-center justify-center relative cursor-pointer transition-all ${isSelected ? 'bg-[#7B2FBE] text-white-pure shadow-md font-bold' : 'hover:bg-surface-container text-on-surface'
+                                }`}
                             >
                               <span className="text-[12px]">{dayNum}</span>
                               {hasAppt && (
@@ -3221,7 +3230,7 @@ export default function SystemPage() {
                                 ? 'bg-tertiary-container/10 border-tertiary-container text-tertiary'
                                 : 'bg-secondary-container/10 border-secondary-container text-[#745c00]';
                               return (
-                                <div 
+                                <div
                                   key={appt.id}
                                   onClick={() => setAgendaView('diaria')}
                                   className={`p-3 bg-white-pure border border-outline-variant/50 rounded-xl hover:border-primary/40 transition-colors cursor-pointer ${categoryColorClass}`}
@@ -3248,35 +3257,35 @@ export default function SystemPage() {
                             const dateStr = `${agendaNavDate.getFullYear()}-${formattedMonth}-${formattedDay}`;
                             return appt.data === dateStr;
                           }).length === 0 && (
-                            <div className="text-center py-10 text-outline space-y-2 select-none">
-                              <span className="material-symbols-outlined text-4xl opacity-35">event_busy</span>
-                              <p className="text-[11px]">Nenhum agendamento ativo ou faturado para este dia.</p>
-                              <button 
-                                onClick={() => {
-                                  const formattedDay = String(selectedCalendarDay).padStart(2, '0');
-                                  const formattedMonth = String(agendaNavDate.getMonth() + 1).padStart(2, '0');
-                                  const dateStr = `${agendaNavDate.getFullYear()}-${formattedMonth}-${formattedDay}`;
-                                  setEditingAppointment(null);
-                                  setNewApptPatient('');
-                                  setNewApptRepeatType('nao_repetir');
-                                  setNewApptRepeatCount(4);
-                                  setNewApptProcedure('');
-                                  setNewApptTime('10:00');
-                                  setNewApptDate(dateStr);
-                                  setNewApptValor('');
-                                  setIsNewAppointmentOpen(true);
-                                }}
-                                className="text-[10px] bg-primary/10 text-primary px-3 py-1.5 rounded-xl font-bold hover:bg-primary/20 transition-all select-none mt-2"
-                              >
-                                Agendar Procedimento
-                              </button>
-                            </div>
-                          )}
+                              <div className="text-center py-10 text-outline space-y-2 select-none">
+                                <span className="material-symbols-outlined text-4xl opacity-35">event_busy</span>
+                                <p className="text-[11px]">Nenhum agendamento ativo ou faturado para este dia.</p>
+                                <button
+                                  onClick={() => {
+                                    const formattedDay = String(selectedCalendarDay).padStart(2, '0');
+                                    const formattedMonth = String(agendaNavDate.getMonth() + 1).padStart(2, '0');
+                                    const dateStr = `${agendaNavDate.getFullYear()}-${formattedMonth}-${formattedDay}`;
+                                    setEditingAppointment(null);
+                                    setNewApptPatient('');
+                                    setNewApptRepeatType('nao_repetir');
+                                    setNewApptRepeatCount(4);
+                                    setNewApptProcedure('');
+                                    setNewApptTime('10:00');
+                                    setNewApptDate(dateStr);
+                                    setNewApptValor('');
+                                    setIsNewAppointmentOpen(true);
+                                  }}
+                                  className="text-[10px] bg-primary/10 text-primary px-3 py-1.5 rounded-xl font-bold hover:bg-primary/20 transition-all select-none mt-2"
+                                >
+                                  Agendar Procedimento
+                                </button>
+                              </div>
+                            )}
                         </div>
                       </div>
 
                       <div className="pt-4 border-t border-outline-variant/20">
-                        <button 
+                        <button
                           onClick={() => setAgendaView('diaria')}
                           className="w-full py-2.5 bg-surface border border-outline rounded-xl font-bold font-manrope text-[11px] text-on-surface-variant hover:text-primary transition-colors text-center"
                         >
@@ -3366,7 +3375,8 @@ export default function SystemPage() {
                                     'Finalizado': 'bg-emerald-500',
                                     'Em Atendimento': 'bg-cyan-500',
                                     'Confirmado': 'bg-amber-500',
-                                    'Pendente': 'bg-slate-400'
+                                    'Pendente': 'bg-slate-400',
+                                    'Cancelado': 'bg-rose-500'
                                   };
                                   return (
                                     <div
@@ -3388,9 +3398,8 @@ export default function SystemPage() {
                                           IA
                                         </span>
                                       )}
-                                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
-                                        isConsult ? 'bg-tertiary-container/15 text-tertiary' : 'bg-secondary-container/20 text-[#745c00]'
-                                      }`}>
+                                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${isConsult ? 'bg-tertiary-container/15 text-tertiary' : 'bg-secondary-container/20 text-[#745c00]'
+                                        }`}>
                                         {appt.categoria}
                                       </span>
                                       <span className={`w-2 h-2 rounded-full flex-shrink-0 ${statusColors[appt.status] || 'bg-slate-400'}`} title={appt.status}></span>
@@ -3421,9 +3430,8 @@ export default function SystemPage() {
             <div className="lg:hidden fixed right-5 z-40" style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}>
               {/* Sub-ações */}
               <div
-                className={`absolute bottom-[76px] right-0 flex flex-col items-end gap-3 transition-all duration-200 ${
-                  isFabMenuOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-3 pointer-events-none'
-                }`}
+                className={`absolute bottom-[76px] right-0 flex flex-col items-end gap-3 transition-all duration-200 ${isFabMenuOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-3 pointer-events-none'
+                  }`}
               >
                 <div className="flex items-center gap-2">
                   <span className="bg-white-pure text-on-surface text-[12px] font-bold px-3 py-1.5 rounded-lg shadow-md whitespace-nowrap">Lista de Espera</span>
@@ -3492,7 +3500,7 @@ export default function SystemPage() {
         {/* 5. Clientes Sistema Details Tab (Image 2) */}
         {currentTab === 'clientes' && (
           <section className="flex-1 overflow-hidden flex flex-col lg:flex-row bg-[#f7f3f0]">
-            
+
             {/* Master Cliente List Column */}
             <div className={`w-full xl:w-80 xl:flex-shrink-0 border-b xl:border-b-0 xl:border-r border-outline-variant bg-white-pure flex-col overflow-hidden z-10 transition-all print-hidden ${selectedPatientId ? 'hidden xl:flex flex-1 xl:h-auto' : 'flex flex-1 xl:h-auto'}`}>
               <div className="p-4 lg:p-6 flex flex-col gap-3 border-b border-outline-variant/60">
@@ -3505,7 +3513,7 @@ export default function SystemPage() {
                 <div className="flex items-center gap-2">
                   <div className="flex-1 relative">
                     <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">search</span>
-                    <input 
+                    <input
                       type="text"
                       placeholder="Buscar cliente..."
                       value={clientesSearchQuery}
@@ -3513,7 +3521,7 @@ export default function SystemPage() {
                       className="w-full bg-surface-container border border-outline-variant rounded-xl pl-10 pr-4 py-2 text-[13px] text-on-surface focus:outline-none focus:border-primary transition-colors"
                     />
                   </div>
-                  <button 
+                  <button
                     onClick={() => setClientesSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
                     className="p-2 border border-outline-variant rounded-xl bg-surface hover:bg-surface-container-highest transition-colors flex items-center justify-center shrink-0"
                     title={clientesSortOrder === 'asc' ? "Ordem Crescente (A-Z)" : "Ordem Decrescente (Z-A)"}
@@ -3529,7 +3537,7 @@ export default function SystemPage() {
               {/* Cliente items list wrapper */}
               <div className="flex-1 overflow-y-auto custom-scrollbar">
                 {clientesTabPatients.map(patient => (
-                  <div 
+                  <div
                     key={patient.id}
                     onClick={() => setSelectedPatientId(patient.id)}
                     className={`p-5 border-b border-outline-variant/40 flex items-center gap-4 cursor-pointer hover:bg-[#f7f3f0]/40 transition-colors relative ${selectedPatientId === patient.id ? 'bg-[#f7f3f0]/80' : ''}`}
@@ -3545,7 +3553,7 @@ export default function SystemPage() {
                       </div>
                     )}
                     <div className="flex-1 min-w-0">
-                      <p 
+                      <p
                         onClick={(e) => {
                           e.stopPropagation();
                           setInteractClient(patient);
@@ -3571,306 +3579,481 @@ export default function SystemPage() {
             <div className={`flex-1 overflow-y-auto custom-scrollbar ${!selectedPatientId ? 'hidden xl:block' : 'block'}`}>
               {selectedPatient ? (
                 <div className="max-w-6xl mx-auto p-4 sm:p-6 xl:p-8 space-y-4 xl:space-y-6">
-                  
+
                   {/* Mobile Back Button */}
-                <button 
-                  onClick={() => setSelectedPatientId('')}
-                  className="xl:hidden flex items-center gap-2 text-primary font-bold text-[13px] mb-2 px-2"
-                >
-                  <span className="material-symbols-outlined text-[16px]">arrow_back_ios_new</span>
-                  Voltar para lista
-                </button>
+                  <button
+                    onClick={() => setSelectedPatientId('')}
+                    className="xl:hidden flex items-center gap-2 text-primary font-bold text-[13px] mb-2 px-2"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">arrow_back_ios_new</span>
+                    Voltar para lista
+                  </button>
 
-                {/* Profile header visual block card */}
-                <div className="bg-white-pure rounded-3xl p-5 lg:p-6 border border-outline-variant shadow-sm flex flex-col lg:flex-row gap-6 items-center lg:items-start relative overflow-hidden text-center lg:text-left">
-                  <div className="relative group">
-                    {selectedPatient.fotoDetalhes && !selectedPatient.fotoDetalhes.includes('dicebear') ? (
-                      <Image width={500} height={500} unoptimized 
-                        className="h-28 w-28 rounded-2xl object-cover border-2 border-primary/20 mx-auto lg:mx-0 bg-white-pure" 
-                        src={selectedPatient.fotoDetalhes} 
-                        alt={selectedPatient.nome} sizes="(max-width: 768px) 100vw, 500px" 
-                      />
-                    ) : (
-                      <div className="h-28 w-28 rounded-2xl border-2 border-dashed border-outline-variant/40 bg-surface mx-auto lg:mx-0 flex items-center justify-center">
-                        <span className="text-4xl font-bold text-on-surface-variant/40 uppercase">
-                          {selectedPatient.nome.charAt(0)}
-                        </span>
-                      </div>
-                    )}
-                    <button 
-                      onClick={() => document.getElementById('patient_details_avatar_upload')?.click()}
-                      className="absolute -bottom-2 -right-2 bg-primary text-on-primary p-2 rounded-full shadow-lg hover:scale-110 transition-transform cursor-pointer"
-                    >
-                      <span className="material-symbols-outlined text-[16px] text-white-pure">edit</span>
-                    </button>
-                    <input
-                      type="file"
-                      id="patient_details_avatar_upload"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={async (e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          try {
-                            const url = await uploadUserAvatar(file);
-                            const { data, error } = await supabase
-                              .from('clientes')
-                              .update({ avatar: url, foto_detalhes: url })
-                              .eq('id', selectedPatient.id)
-                              .select();
-                            if (error) throw error;
-                            if (data && data[0]) {
-                              const updated = mapClienteToFrontend(data[0]);
-                              setPatients(prev => prev.map(p => p.id === selectedPatient.id ? updated : p));
+                  {/* Profile header visual block card */}
+                  <div className="bg-white-pure rounded-3xl p-5 lg:p-6 border border-outline-variant shadow-sm flex flex-col lg:flex-row gap-6 items-center lg:items-start relative overflow-hidden text-center lg:text-left">
+                    <div className="relative group">
+                      {selectedPatient.fotoDetalhes && !selectedPatient.fotoDetalhes.includes('dicebear') ? (
+                        <Image width={500} height={500} unoptimized
+                          className="h-28 w-28 rounded-2xl object-cover border-2 border-primary/20 mx-auto lg:mx-0 bg-white-pure"
+                          src={selectedPatient.fotoDetalhes}
+                          alt={selectedPatient.nome} sizes="(max-width: 768px) 100vw, 500px"
+                        />
+                      ) : (
+                        <div className="h-28 w-28 rounded-2xl border-2 border-dashed border-outline-variant/40 bg-surface mx-auto lg:mx-0 flex items-center justify-center">
+                          <span className="text-4xl font-bold text-on-surface-variant/40 uppercase">
+                            {selectedPatient.nome.charAt(0)}
+                          </span>
+                        </div>
+                      )}
+                      <button
+                        onClick={() => document.getElementById('patient_details_avatar_upload')?.click()}
+                        className="absolute -bottom-2 -right-2 bg-primary text-on-primary p-2 rounded-full shadow-lg hover:scale-110 transition-transform cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-[16px] text-white-pure">edit</span>
+                      </button>
+                      <input
+                        type="file"
+                        id="patient_details_avatar_upload"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            try {
+                              const url = await uploadUserAvatar(file);
+                              const { data, error } = await supabase
+                                .from('clientes')
+                                .update({ avatar: url, foto_detalhes: url })
+                                .eq('id', selectedPatient.id)
+                                .select();
+                              if (error) throw error;
+                              if (data && data[0]) {
+                                const updated = mapClienteToFrontend(data[0]);
+                                setPatients(prev => prev.map(p => p.id === selectedPatient.id ? updated : p));
+                              }
+                              showAlert('Foto de perfil atualizada com sucesso!');
+                            } catch (err: any) {
+                              console.error(err);
+                              showAlert(`Erro ao atualizar foto de perfil: ${err.message}`);
                             }
-                            showAlert('Foto de perfil atualizada com sucesso!');
-                          } catch (err: any) {
-                            console.error(err);
-                            showAlert(`Erro ao atualizar foto de perfil: ${err.message}`);
                           }
-                        }
-                      }}
-                    />
-                  </div>
+                        }}
+                      />
+                    </div>
 
-                  <div className="flex-1 w-full">
-                    <div className="flex flex-col lg:flex-row justify-between items-center lg:items-start gap-4">
-                      <div className="flex flex-col items-center lg:items-start">
-                        <h1 className="font-manrope text-[24px] font-bold text-on-surface leading-snug">
-                          {selectedPatient.pronome ? selectedPatient.pronome + ' ' : ''}{selectedPatient.nome}
-                        </h1>
-                        <p className="text-on-surface-variant text-[13px] mt-1 font-semibold flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-primary"></span>
-                          Cliente {selectedPatient.tier} • Desde {selectedPatient.since}
-                        </p>
-                      </div>
-                      <div className="flex flex-col sm:flex-row gap-2 mt-4 md:mt-0 items-center justify-center">
-                        <div className="relative w-full sm:w-auto">
-                          <button 
-                            onClick={() => setIsClientDetailsWhatsAppOpen(!isClientDetailsWhatsAppOpen)}
-                            className="w-full px-4 py-2 border border-[#25D366] text-[#25D366] rounded-xl font-manrope text-[12px] font-extrabold hover:bg-[#25D366] hover:text-white-pure transition-all cursor-pointer flex items-center justify-center gap-1"
-                          >
-                            <span className="material-symbols-outlined text-[16px]">chat</span>
-                            WhatsApp
-                          </button>
-                          {isClientDetailsWhatsAppOpen && (
-                            <div className="absolute right-0 sm:left-0 top-full mt-2 w-64 bg-white-pure border border-outline-variant/60 rounded-2xl p-3 shadow-xl z-50 text-[12px]">
-                              <a
-                                href={`https://wa.me/55${(selectedPatient.telefone || '').replace(/\D/g, '')}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={() => setIsClientDetailsWhatsAppOpen(false)}
-                                className="w-full text-left py-2 px-3 hover:bg-surface rounded-xl font-bold text-primary flex items-center gap-2 mb-1"
-                              >
-                                <span className="material-symbols-outlined text-emerald-500 text-[16px]">chat</span>
-                                Chat Livre
-                              </a>
-                              <div className="border-t border-outline-variant/30 my-1"></div>
-                              {mensagensPredefinidas.map(msg => (
+                    <div className="flex-1 w-full">
+                      <div className="flex flex-col lg:flex-row justify-between items-center lg:items-start gap-4">
+                        <div className="flex flex-col items-center lg:items-start">
+                          <h1 className="font-manrope text-[24px] font-bold text-on-surface leading-snug">
+                            {selectedPatient.pronome ? selectedPatient.pronome + ' ' : ''}{selectedPatient.nome}
+                          </h1>
+                          <p className="text-on-surface-variant text-[13px] mt-1 font-semibold flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-primary"></span>
+                            Cliente {selectedPatient.tier} • Desde {selectedPatient.since}
+                          </p>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2 mt-4 md:mt-0 items-center justify-center">
+                          <div className="relative w-full sm:w-auto">
+                            <button
+                              onClick={() => setIsClientDetailsWhatsAppOpen(!isClientDetailsWhatsAppOpen)}
+                              className="w-full px-4 py-2 border border-[#25D366] text-[#25D366] rounded-xl font-manrope text-[12px] font-extrabold hover:bg-[#25D366] hover:text-white-pure transition-all cursor-pointer flex items-center justify-center gap-1"
+                            >
+                              <span className="material-symbols-outlined text-[16px]">chat</span>
+                              WhatsApp
+                            </button>
+                            {isClientDetailsWhatsAppOpen && (
+                              <div className="absolute right-0 sm:left-0 top-full mt-2 w-64 bg-white-pure border border-outline-variant/60 rounded-2xl p-3 shadow-xl z-50 text-[12px]">
                                 <a
-                                  key={msg.id}
-                                  href={`https://wa.me/55${(selectedPatient.telefone || '').replace(/\D/g, '')}?text=${encodeURIComponent((msg.content || '').replace(/\[nome\]/gi, selectedPatient.nome || '').replace(/\[data\]/gi, new Date().toLocaleDateString('pt-BR')))}`}
+                                  href={`https://wa.me/55${(selectedPatient.telefone || '').replace(/\D/g, '')}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   onClick={() => setIsClientDetailsWhatsAppOpen(false)}
-                                  className="w-full text-left py-2 px-3 hover:bg-surface rounded-xl font-bold text-primary flex items-center gap-2"
+                                  className="w-full text-left py-2 px-3 hover:bg-surface rounded-xl font-bold text-primary flex items-center gap-2 mb-1"
                                 >
-                                  <span className="material-symbols-outlined text-emerald-500 text-[14px]">
-                                    {msg.trigger_type === 'Agenda' ? 'notifications' : 
-                                     msg.trigger_type === 'Aniversário' ? 'cake' : 'quickreply'}
-                                  </span>
-                                  <span className="truncate">{msg.title}</span>
+                                  <span className="material-symbols-outlined text-emerald-500 text-[16px]">chat</span>
+                                  Chat Livre
                                 </a>
-                              ))}
-                              {mensagensPredefinidas.length === 0 && (
-                                <p className="text-center text-on-surface-variant italic py-2">Sem mensagens cadastradas</p>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                        <button 
-                          onClick={() => {
-                            setCurrentTab('venda-skincare');
-                          }}
-                          className="w-full sm:w-auto px-4 py-2 border border-tertiary text-tertiary rounded-xl font-manrope text-[12px] font-extrabold hover:bg-tertiary hover:text-white-pure transition-all cursor-pointer flex items-center justify-center gap-1"
-                        >
-                          <span className="material-symbols-outlined text-[16px]">local_mall</span>
-                          Venda Skincare
-                        </button>
-                        <button 
-                          onClick={() => {
-                            // Simple print invocation to generate PDF via browser
-                            window.print();
-                          }}
-                          className="w-full sm:w-auto px-4 py-2 border border-primary text-primary rounded-xl font-manrope text-[12px] font-extrabold hover:bg-primary hover:text-white-pure transition-all cursor-pointer"
-                        >
-                          Prontuário de Atendimento PDF
-                        </button>
-                        <button 
-                          onClick={() => {
-                            setActivePatientSubTab('evolution');
-                            setTimeout(() => {
-                              document.getElementById('protocolos-section')?.scrollIntoView({ behavior: 'smooth' });
-                            }, 100);
-                          }}
-                          className="w-full sm:w-auto px-4 py-2 bg-primary text-on-primary rounded-xl font-manrope text-[12px] font-extrabold shadow-sm hover:bg-primary-container transition-all cursor-pointer"
-                        >
-                          Iniciar Atendimento
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Visual metrics widgets (Image 2) */}
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
-                      <div className="bg-surface rounded-xl p-3 border border-outline-variant/30">
-                        <p className="text-[10px] text-outline mb-0.5 uppercase tracking-wider font-semibold">Total Investido</p>
-                        <p className="font-manrope text-[16px] font-black text-primary">R$ {estatisticasProntuario.totalInvestido.toLocaleString('pt-BR')}</p>
-                      </div>
-                      <div className="bg-surface rounded-xl p-3 border border-outline-variant/30">
-                        <p className="text-[10px] text-outline mb-0.5 uppercase tracking-wider font-semibold">Procedimentos</p>
-                        <p className="font-manrope text-[16px] font-black text-on-surface">{estatisticasProntuario.procedimentos.toString().padStart(2, '0')}</p>
-                      </div>
-                      <div className="bg-surface rounded-xl p-3 border border-outline-variant/30">
-                        <p className="text-[10px] text-outline mb-0.5 uppercase tracking-wider font-semibold">Última Foto</p>
-                        <p className="font-manrope text-[16px] font-black text-on-surface">{estatisticasProntuario.ultimaFoto}</p>
-                      </div>
-                      <div className="bg-surface rounded-xl p-3 border border-outline-variant/30">
-                        <p className="text-[10px] text-outline mb-0.5 uppercase tracking-wider font-semibold">Status</p>
-                        <div className="flex items-center gap-1.5 mt-1">
-                          <span className="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
-                          <p className="font-manrope text-[12px] font-bold text-tertiary">{estatisticasProntuario.status}</p>
+                                <div className="border-t border-outline-variant/30 my-1"></div>
+                                {mensagensPredefinidas.map(msg => (
+                                  <a
+                                    key={msg.id}
+                                    href={`https://wa.me/55${(selectedPatient.telefone || '').replace(/\D/g, '')}?text=${encodeURIComponent((msg.content || '').replace(/\[nome\]/gi, selectedPatient.nome || '').replace(/\[data\]/gi, new Date().toLocaleDateString('pt-BR')))}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() => setIsClientDetailsWhatsAppOpen(false)}
+                                    className="w-full text-left py-2 px-3 hover:bg-surface rounded-xl font-bold text-primary flex items-center gap-2"
+                                  >
+                                    <span className="material-symbols-outlined text-emerald-500 text-[14px]">
+                                      {msg.trigger_type === 'Agenda' ? 'notifications' :
+                                        msg.trigger_type === 'Aniversário' ? 'cake' : 'quickreply'}
+                                    </span>
+                                    <span className="truncate">{msg.title}</span>
+                                  </a>
+                                ))}
+                                {mensagensPredefinidas.length === 0 && (
+                                  <p className="text-center text-on-surface-variant italic py-2">Sem mensagens cadastradas</p>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                          <button
+                            onClick={() => {
+                              setCurrentTab('venda-skincare');
+                            }}
+                            className="w-full sm:w-auto px-4 py-2 border border-tertiary text-tertiary rounded-xl font-manrope text-[12px] font-extrabold hover:bg-tertiary hover:text-white-pure transition-all cursor-pointer flex items-center justify-center gap-1"
+                          >
+                            <span className="material-symbols-outlined text-[16px]">local_mall</span>
+                            Venda Skincare
+                          </button>
+                          <button
+                            onClick={() => {
+                              // Simple print invocation to generate PDF via browser
+                              window.print();
+                            }}
+                            className="w-full sm:w-auto px-4 py-2 border border-primary text-primary rounded-xl font-manrope text-[12px] font-extrabold hover:bg-primary hover:text-white-pure transition-all cursor-pointer"
+                          >
+                            Prontuário de Atendimento PDF
+                          </button>
+                          <button
+                            onClick={() => {
+                              setActivePatientSubTab('evolution');
+                              setTimeout(() => {
+                                document.getElementById('protocolos-section')?.scrollIntoView({ behavior: 'smooth' });
+                              }, 100);
+                            }}
+                            className="w-full sm:w-auto px-4 py-2 bg-primary text-on-primary rounded-xl font-manrope text-[12px] font-extrabold shadow-sm hover:bg-primary-container transition-all cursor-pointer"
+                          >
+                            Iniciar Atendimento
+                          </button>
                         </div>
                       </div>
-                    </div>
 
-                  </div>
-                </div>
-
-                {/* Sub Tab selection line matching original layout */}
-                <div className="flex gap-6 border-b border-outline-variant px-2 pb-0.5 mt-4">
-                  <button 
-                    onClick={() => setActivePatientSubTab('evolution')}
-                    className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'evolution' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
-                  >
-                    Histórico &amp; Evolução
-                  </button>
-                  <button 
-                    onClick={() => setActivePatientSubTab('anamnese')}
-                    className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'anamnese' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
-                  >
-                    Anamnese
-                  </button>
-                  <button 
-                    onClick={() => setActivePatientSubTab('financeiro')}
-                    className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'financeiro' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
-                  >
-                    Financeiro
-                  </button>
-                  <button 
-                    onClick={() => setActivePatientSubTab('documentos')}
-                    className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'documentos' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
-                  >
-                    Documentos
-                  </button>
-
-                  <button
-                    onClick={() => setActivePatientSubTab('retorno')}
-                    className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'retorno' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
-                  >
-                    Retorno
-                  </button>
-
-                  <button
-                    onClick={() => setActivePatientSubTab('planos')}
-                    className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'planos' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
-                  >
-                    Planos de Tratamento
-                  </button>
-
-                </div>
-
-                {/* Cliente Tabs content */}
-                {activePatientSubTab === 'evolution' && (
-                  <div className="grid grid-cols-12 gap-6">
-                    
-                    {/* Visual evolution card - Before & After comparisons */}
-                    <div className="col-span-12 lg:col-span-8 bg-white-pure rounded-3xl p-6 border border-outline-variant shadow-sm flex flex-col justify-between print-card">
-                      <div>
-                        <div className="flex justify-between items-center mb-6 print-hidden">
-                          <h3 className="font-manrope text-[16px] font-bold text-primary">Comparativo de Tratamento (Evolução Visual)</h3>
-                          <div className="flex gap-2">
-                            <label className="p-2 mr-2 border border-primary/30 rounded-lg bg-primary/10 text-primary cursor-pointer flex items-center justify-center hover:bg-primary hover:text-white-pure transition-colors" title="Enviar Nova Foto de Evolução">
-                              <span className="material-symbols-outlined text-[18px]">add_a_photo</span>
-                              <span className="ml-1 text-[11px] font-bold uppercase">Nova Foto</span>
-                              <input type="file" className="hidden" accept="image/*" onChange={async (e) => {
-                                const target = e.target;
-                                if (target.files && target.files[0] && selectedPatient.id) {
-                                  const file = target.files[0];
-                                  const reader = new FileReader();
-                                  reader.onloadend = async () => {
-                                    const img = new globalThis.Image();
-                                    img.onload = () => {
-                                      const canvas = document.createElement('canvas');
-                                      let width = img.width;
-                                      let height = img.height;
-                                      const MAX_SIZE = 1200;
-                                      if (width > height && width > MAX_SIZE) {
-                                        height *= MAX_SIZE / width;
-                                        width = MAX_SIZE;
-                                      } else if (height > MAX_SIZE) {
-                                        width *= MAX_SIZE / height;
-                                        height = MAX_SIZE;
-                                      }
-                                      canvas.width = width;
-                                      canvas.height = height;
-                                      const ctx = canvas.getContext('2d');
-                                      ctx?.drawImage(img, 0, 0, width, height);
-                                      const base64String = canvas.toDataURL('image/jpeg', 0.6);
-                                      setPendingEvolutionPhoto({ file, base64: base64String });
-                                      try { target.value = ''; } catch (err) {}
-                                    };
-                                    img.src = reader.result as string;
-                                  };
-                                  reader.readAsDataURL(file);
-                                }
-                              }} />
-                            </label>
-                            <button 
-                              onClick={() => {
-                                setIsComparing(prev => !prev);
-                                setCompareSelectedIds([]);
-                              }}
-                              className={`p-2 rounded-lg border transition-colors flex items-center justify-center gap-1 text-[11px] font-bold ${isComparing ? 'bg-primary text-white-pure border-primary' : 'bg-surface text-primary border-primary/20 hover:bg-surface-container'}`} 
-                              title="Toggled Modo Comparar"
-                            >
-                              <span className="material-symbols-outlined text-[18px]">compare</span>
-                              <span>{isComparing ? 'Cancelar Comparação' : 'Comparar Fotos'}</span>
-                            </button>
+                      {/* Visual metrics widgets (Image 2) */}
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+                        <div className="bg-surface rounded-xl p-3 border border-outline-variant/30">
+                          <p className="text-[10px] text-outline mb-0.5 uppercase tracking-wider font-semibold">Total Investido</p>
+                          <p className="font-manrope text-[16px] font-black text-primary">R$ {estatisticasProntuario.totalInvestido.toLocaleString('pt-BR')}</p>
+                        </div>
+                        <div className="bg-surface rounded-xl p-3 border border-outline-variant/30">
+                          <p className="text-[10px] text-outline mb-0.5 uppercase tracking-wider font-semibold">Procedimentos</p>
+                          <p className="font-manrope text-[16px] font-black text-on-surface">{estatisticasProntuario.procedimentos.toString().padStart(2, '0')}</p>
+                        </div>
+                        <div className="bg-surface rounded-xl p-3 border border-outline-variant/30">
+                          <p className="text-[10px] text-outline mb-0.5 uppercase tracking-wider font-semibold">Última Foto</p>
+                          <p className="font-manrope text-[16px] font-black text-on-surface">{estatisticasProntuario.ultimaFoto}</p>
+                        </div>
+                        <div className="bg-surface rounded-xl p-3 border border-outline-variant/30">
+                          <p className="text-[10px] text-outline mb-0.5 uppercase tracking-wider font-semibold">Status</p>
+                          <div className="flex items-center gap-1.5 mt-1">
+                            <span className="w-2.5 h-2.5 rounded-full bg-tertiary"></span>
+                            <p className="font-manrope text-[12px] font-bold text-tertiary">{estatisticasProntuario.status}</p>
                           </div>
                         </div>
+                      </div>
 
-                        {/* Rendering comparison side-by-side view */}
-                        {isComparing ? (
-                          <div className="bg-surface/50 border border-dashed border-outline-variant rounded-2xl p-4 mb-6">
-                            <h4 className="font-manrope text-[12px] font-bold text-on-surface-variant mb-3 print-hidden">Modo Comparativo Ativo (Selecione 2 fotos na galeria abaixo)</h4>
-                            {compareSelectedIds.length < 2 ? (
-                              <div className="h-48 flex flex-col items-center justify-center text-outline gap-2 border border-dashed border-outline-variant/60 rounded-xl bg-white-pure print-hidden">
-                                <span className="material-symbols-outlined text-3xl opacity-40">compare</span>
-                                <p className="text-[11px] font-bold">Selecione {2 - compareSelectedIds.length} foto(s) da galeria para comparar</p>
-                              </div>
-                            ) : (
-                              <div className="grid grid-cols-2 gap-4">
-                                {compareSelectedIds.map(id => {
-                                  const photo = (selectedPatient.fotosEvolucao || []).find(p => p.id === id);
-                                  if (!photo) return null;
-                                  return (
-                                    <div key={photo.id} className="relative rounded-2xl overflow-hidden shadow-inner group bg-surface border border-outline-variant/40">
-                                      <Image width={500} height={500} unoptimized className="w-full h-48 sm:h-56 md:h-60 object-cover print-photo" src={photo.url} alt={`Comparativo ${photo.type}`} sizes="(max-width: 768px) 100vw, 500px" />
-                                      <div className="absolute top-2 right-2 bg-black/60 text-white-pure px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider">
-                                        {photo.type}
+                    </div>
+                  </div>
+
+                  {/* Sub Tab selection line matching original layout */}
+                  <div className="flex gap-6 border-b border-outline-variant px-2 pb-0.5 mt-4">
+                    <button
+                      onClick={() => setActivePatientSubTab('evolution')}
+                      className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'evolution' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
+                    >
+                      Histórico &amp; Evolução
+                    </button>
+                    <button
+                      onClick={() => setActivePatientSubTab('anamnese')}
+                      className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'anamnese' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
+                    >
+                      Anamnese
+                    </button>
+                    <button
+                      onClick={() => setActivePatientSubTab('financeiro')}
+                      className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'financeiro' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
+                    >
+                      Financeiro
+                    </button>
+                    <button
+                      onClick={() => setActivePatientSubTab('documentos')}
+                      className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'documentos' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
+                    >
+                      Documentos
+                    </button>
+
+                    <button
+                      onClick={() => setActivePatientSubTab('retorno')}
+                      className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'retorno' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
+                    >
+                      Retorno
+                    </button>
+
+                    <button
+                      onClick={() => setActivePatientSubTab('planos')}
+                      className={`pb-3 font-manrope text-[13px] font-bold relative ${activePatientSubTab === 'planos' ? 'text-primary tab-active' : 'text-on-surface-variant hover:text-primary transition-colors'}`}
+                    >
+                      Planos de Tratamento
+                    </button>
+
+                  </div>
+
+                  {/* Cliente Tabs content */}
+                  {activePatientSubTab === 'evolution' && (
+                    <div className="grid grid-cols-12 gap-6">
+
+                      {/* Visual evolution card - Before & After comparisons */}
+                      <div className="col-span-12 lg:col-span-8 bg-white-pure rounded-3xl p-6 border border-outline-variant shadow-sm flex flex-col justify-between print-card">
+                        <div>
+                          <div className="flex justify-between items-center mb-6 print-hidden">
+                            <h3 className="font-manrope text-[16px] font-bold text-primary">Comparativo de Tratamento (Evolução Visual)</h3>
+                            <div className="flex gap-2">
+                              <label className="p-2 mr-2 border border-primary/30 rounded-lg bg-primary/10 text-primary cursor-pointer flex items-center justify-center hover:bg-primary hover:text-white-pure transition-colors" title="Enviar Nova Foto de Evolução">
+                                <span className="material-symbols-outlined text-[18px]">add_a_photo</span>
+                                <span className="ml-1 text-[11px] font-bold uppercase">Nova Foto</span>
+                                <input type="file" className="hidden" accept="image/*" onChange={async (e) => {
+                                  const target = e.target;
+                                  if (target.files && target.files[0] && selectedPatient.id) {
+                                    const file = target.files[0];
+                                    const reader = new FileReader();
+                                    reader.onloadend = async () => {
+                                      const img = new globalThis.Image();
+                                      img.onload = () => {
+                                        const canvas = document.createElement('canvas');
+                                        let width = img.width;
+                                        let height = img.height;
+                                        const MAX_SIZE = 1200;
+                                        if (width > height && width > MAX_SIZE) {
+                                          height *= MAX_SIZE / width;
+                                          width = MAX_SIZE;
+                                        } else if (height > MAX_SIZE) {
+                                          width *= MAX_SIZE / height;
+                                          height = MAX_SIZE;
+                                        }
+                                        canvas.width = width;
+                                        canvas.height = height;
+                                        const ctx = canvas.getContext('2d');
+                                        ctx?.drawImage(img, 0, 0, width, height);
+                                        const base64String = canvas.toDataURL('image/jpeg', 0.6);
+                                        setPendingEvolutionPhoto({ file, base64: base64String });
+                                        try { target.value = ''; } catch (err) { }
+                                      };
+                                      img.src = reader.result as string;
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }
+                                }} />
+                              </label>
+                              <button
+                                onClick={() => {
+                                  setIsComparing(prev => !prev);
+                                  setCompareSelectedIds([]);
+                                }}
+                                className={`p-2 rounded-lg border transition-colors flex items-center justify-center gap-1 text-[11px] font-bold ${isComparing ? 'bg-primary text-white-pure border-primary' : 'bg-surface text-primary border-primary/20 hover:bg-surface-container'}`}
+                                title="Toggled Modo Comparar"
+                              >
+                                <span className="material-symbols-outlined text-[18px]">compare</span>
+                                <span>{isComparing ? 'Cancelar Comparação' : 'Comparar Fotos'}</span>
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Rendering comparison side-by-side view */}
+                          {isComparing ? (
+                            <div className="bg-surface/50 border border-dashed border-outline-variant rounded-2xl p-4 mb-6">
+                              <h4 className="font-manrope text-[12px] font-bold text-on-surface-variant mb-3 print-hidden">Modo Comparativo Ativo (Selecione 2 fotos na galeria abaixo)</h4>
+                              {compareSelectedIds.length < 2 ? (
+                                <div className="h-48 flex flex-col items-center justify-center text-outline gap-2 border border-dashed border-outline-variant/60 rounded-xl bg-white-pure print-hidden">
+                                  <span className="material-symbols-outlined text-3xl opacity-40">compare</span>
+                                  <p className="text-[11px] font-bold">Selecione {2 - compareSelectedIds.length} foto(s) da galeria para comparar</p>
+                                </div>
+                              ) : (
+                                <div className="grid grid-cols-2 gap-4">
+                                  {compareSelectedIds.map(id => {
+                                    const photo = (selectedPatient.fotosEvolucao || []).find(p => p.id === id);
+                                    if (!photo) return null;
+                                    return (
+                                      <div key={photo.id} className="relative rounded-2xl overflow-hidden shadow-inner group bg-surface border border-outline-variant/40">
+                                        <Image width={500} height={500} unoptimized className="w-full h-48 sm:h-56 md:h-60 object-cover print-photo" src={photo.url} alt={`Comparativo ${photo.type}`} sizes="(max-width: 768px) 100vw, 500px" />
+                                        <div className="absolute top-2 right-2 bg-black/60 text-white-pure px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider">
+                                          {photo.type}
+                                        </div>
+                                        <div className="absolute bottom-2 left-2 bg-[#1c1b1af0] backdrop-blur-md text-white-pure px-3 py-1 rounded-full text-[10px] font-semibold">
+                                          {photo.date}
+                                        </div>
                                       </div>
-                                      <div className="absolute bottom-2 left-2 bg-[#1c1b1af0] backdrop-blur-md text-white-pure px-3 py-1 rounded-full text-[10px] font-semibold">
-                                        {photo.date}
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            /* Standard default layout with reduced photo heights */
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                              <div className="relative rounded-2xl overflow-hidden shadow-inner group bg-surface border border-outline-variant/30">
+                                {selectedPatient.fotoAntes ? (
+                                  <Image width={500} height={500} unoptimized className="w-full h-48 sm:h-56 md:h-60 object-cover print-photo" src={selectedPatient.fotoAntes} alt="Evolução Antes" sizes="(max-width: 768px) 100vw, 500px" />
+                                ) : (
+                                  <div className="w-full h-48 sm:h-56 md:h-60 bg-surface-container-highest/30 flex flex-col items-center justify-center text-outline gap-2 border border-dashed border-outline-variant/60 rounded-2xl">
+                                    <span className="material-symbols-outlined text-4xl opacity-40">photo_camera</span>
+                                    <span className="text-[11px] font-bold">Sem foto 'Antes'</span>
+                                  </div>
+                                )}
+                                <div className="absolute bottom-3 left-3 bg-[#1c1b1af0] backdrop-blur-md text-white px-3 py-1 rounded-full text-[10px] font-medium font-manrope uppercase">
+                                  Antes {selectedPatient.fotosEvolucao?.find(p => p.type === 'Antes')?.date ? `(${selectedPatient.fotosEvolucao.find(p => p.type === 'Antes')?.date})` : ''}
+                                </div>
+                                {selectedPatient.fotoAntes && (
+                                  <button
+                                    onClick={() => setActiveLightboxImage(selectedPatient.fotoAntes)}
+                                    className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white-pure font-bold text-[12px] gap-1 cursor-pointer print-hidden"
+                                    aria-label="Abrir foto em tela cheia"
+                                  >
+                                    <span className="material-symbols-outlined">zoom_in</span> Abrir / Visualizar
+                                  </button>
+                                )}
+                                {selectedPatient.fotoAntes && (
+                                  /* Pista visual no iPad/iPhone, onde nao existe hover. */
+                                  <span className="touch-only absolute top-3 right-3 items-center justify-center w-9 h-9 rounded-full bg-black/55 text-white-pure pointer-events-none print-hidden">
+                                    <span className="material-symbols-outlined text-[20px]">zoom_in</span>
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="relative rounded-2xl overflow-hidden shadow-inner group bg-surface border border-outline-variant/30">
+                                {selectedPatient.fotoDepois ? (
+                                  <Image width={500} height={500} unoptimized className="w-full h-48 sm:h-56 md:h-60 object-cover print-photo" src={selectedPatient.fotoDepois} alt="Evolução Depois" sizes="(max-width: 768px) 100vw, 500px" />
+                                ) : (
+                                  <div className="w-full h-48 sm:h-56 md:h-60 bg-surface-container-highest/30 flex flex-col items-center justify-center text-outline gap-2 border border-dashed border-outline-variant/60 rounded-2xl">
+                                    <span className="material-symbols-outlined text-4xl opacity-40">photo_camera</span>
+                                    <span className="text-[11px] font-bold">Sem foto 'Depois'</span>
+                                  </div>
+                                )}
+                                <div className="absolute bottom-3 left-3 bg-primary text-white-pure px-3 py-1 rounded-full text-[10px] font-medium font-manrope uppercase">
+                                  Depois {selectedPatient.fotosEvolucao?.find(p => p.type === 'Depois')?.date ? `(${selectedPatient.fotosEvolucao.find(p => p.type === 'Depois')?.date})` : ''}
+                                </div>
+                                {selectedPatient.fotoDepois && (
+                                  <button
+                                    onClick={() => setActiveLightboxImage(selectedPatient.fotoDepois)}
+                                    className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white-pure font-bold text-[12px] gap-1 cursor-pointer print-hidden"
+                                    aria-label="Abrir foto em tela cheia"
+                                  >
+                                    <span className="material-symbols-outlined">zoom_in</span> Abrir / Visualizar
+                                  </button>
+                                )}
+                                {selectedPatient.fotoDepois && (
+                                  /* Pista visual no iPad/iPhone, onde nao existe hover. */
+                                  <span className="touch-only absolute top-3 right-3 items-center justify-center w-9 h-9 rounded-full bg-black/55 text-white-pure pointer-events-none print-hidden">
+                                    <span className="material-symbols-outlined text-[20px]">zoom_in</span>
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Chronological Photo Gallery */}
+                          <div className="border-t border-outline-variant/40 pt-6 print-hidden">
+                            <h4 className="font-manrope text-[14px] font-bold text-primary mb-4">Galeria de Acompanhamento Cronológico</h4>
+                            {carregandoDetalhes && (!selectedPatient.fotosEvolucao || selectedPatient.fotosEvolucao.length === 0) ? (
+                              <p className="text-[11px] text-on-surface-variant italic">Carregando fotos do prontuário...</p>
+                            ) : (!selectedPatient.fotosEvolucao || selectedPatient.fotosEvolucao.length === 0) ? (
+                              <p className="text-[11px] text-on-surface-variant italic">Nenhuma foto carregada na galeria. Clique em "Nova Foto" para começar o histórico do paciente.</p>
+                            ) : (
+                              <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-4">
+                                {selectedPatient.fotosEvolucao.map(photo => {
+                                  const isSelected = compareSelectedIds.includes(photo.id);
+                                  return (
+                                    <div key={photo.id} className={`relative rounded-xl overflow-hidden border transition-all ${isSelected ? 'border-primary ring-2 ring-primary/20 scale-[0.98]' : 'border-outline-variant/40 bg-surface'}`}>
+                                      <button
+                                        type="button"
+                                        onClick={() => setActiveLightboxImage(photo.url)}
+                                        className="block w-full cursor-pointer"
+                                        aria-label={`Abrir foto de ${photo.date} em tela cheia`}
+                                      >
+                                        <Image width={500} height={500} unoptimized src={photo.url} className="w-full h-24 object-cover" alt={`Foto ${photo.type} de ${photo.date}`} sizes="(max-width: 768px) 100vw, 500px" />
+                                      </button>
+
+                                      {/*
+                                      Acoes sempre visiveis. Antes ficavam num overlay que so aparecia
+                                      no hover, o que as tornava inalcancaveis no iPad (sem mouse nao ha hover).
+                                    */}
+                                      <div className="absolute top-1 right-1 flex items-center gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            setEditingPhoto(photo);
+                                          }}
+                                          className="w-7 h-7 rounded-full bg-black/55 hover:bg-black/75 active:bg-black/80 transition-colors flex items-center justify-center cursor-pointer shrink-0"
+                                          title="Editar data e observação"
+                                          aria-label="Editar data e observação da foto"
+                                        >
+                                          <span className="material-symbols-outlined text-[15px] text-white-pure">edit</span>
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            showConfirm('Tem certeza que deseja apagar esta foto do histórico?', async () => {
+                                              try {
+                                                const updatedPhotos = (selectedPatient.fotosEvolucao || []).filter(p => p.id !== photo.id);
+                                                let updateField: any = { fotos_evolucao: updatedPhotos };
+                                                if (selectedPatient.fotoAntes === photo.url) updateField.foto_antes = null;
+                                                if (selectedPatient.fotoDepois === photo.url) updateField.foto_depois = null;
+
+                                                const { error } = await supabase.from('clientes').update(updateField).eq('id', selectedPatient.id);
+                                                if (error) throw error;
+
+                                                setPatients(prev => prev.map(p => {
+                                                  if (p.id !== selectedPatient.id) return p;
+                                                  return {
+                                                    ...p,
+                                                    fotosEvolucao: updatedPhotos,
+                                                    fotoAntes: p.fotoAntes === photo.url ? '' : p.fotoAntes,
+                                                    fotoDepois: p.fotoDepois === photo.url ? '' : p.fotoDepois
+                                                  };
+                                                }));
+                                                showAlert('Foto apagada com sucesso!');
+                                              } catch (err: any) {
+                                                showAlert('Erro ao apagar: ' + err.message);
+                                              }
+                                            });
+                                          }}
+                                          className="w-7 h-7 rounded-full bg-black/55 hover:bg-error/80 active:bg-error/90 transition-colors flex items-center justify-center cursor-pointer shrink-0"
+                                          title="Apagar foto"
+                                          aria-label="Apagar foto"
+                                        >
+                                          <span className="material-symbols-outlined text-[15px] text-[#ff6b6b]">delete</span>
+                                        </button>
+                                      </div>
+
+                                      <div className="p-1.5 text-center">
+                                        <p className="text-[9px] font-bold text-on-surface truncate">{photo.date}</p>
+                                        <span className={`inline-block mt-0.5 px-2 py-0.2 rounded text-[7px] font-extrabold uppercase ${photo.type === 'Antes' ? 'bg-[#735c00]/10 text-[#735c00]' : (photo.type === 'Depois' ? 'bg-[#7B2FBE]/10 text-[#7B2FBE]' : 'bg-surface-container-highest text-on-surface-variant')}`}>
+                                          {photo.type}
+                                        </span>
+                                        {photo.observacao && (
+                                          <p className="mt-1 text-[8px] leading-snug text-on-surface-variant line-clamp-2" title={photo.observacao}>
+                                            {photo.observacao}
+                                          </p>
+                                        )}
+                                        {isComparing && (
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              if (isSelected) {
+                                                setCompareSelectedIds(prev => prev.filter(id => id !== photo.id));
+                                              } else {
+                                                if (compareSelectedIds.length >= 2) {
+                                                  showAlert('Você pode selecionar no máximo 2 fotos para comparação.');
+                                                  return;
+                                                }
+                                                setCompareSelectedIds(prev => [...prev, photo.id]);
+                                              }
+                                            }}
+                                            className={`mt-1.5 w-full py-1.5 rounded text-[8px] font-black uppercase cursor-pointer transition-colors ${isSelected ? 'bg-primary text-white-pure' : 'bg-surface-container-highest text-on-surface hover:bg-primary/10'}`}
+                                          >
+                                            {isSelected ? 'Selecionada' : 'Comparar'}
+                                          </button>
+                                        )}
                                       </div>
                                     </div>
                                   );
@@ -3878,581 +4061,405 @@ export default function SystemPage() {
                               </div>
                             )}
                           </div>
-                        ) : (
-                          /* Standard default layout with reduced photo heights */
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                            <div className="relative rounded-2xl overflow-hidden shadow-inner group bg-surface border border-outline-variant/30">
-                              {selectedPatient.fotoAntes ? (
-                                <Image width={500} height={500} unoptimized className="w-full h-48 sm:h-56 md:h-60 object-cover print-photo" src={selectedPatient.fotoAntes} alt="Evolução Antes" sizes="(max-width: 768px) 100vw, 500px" />
-                              ) : (
-                                <div className="w-full h-48 sm:h-56 md:h-60 bg-surface-container-highest/30 flex flex-col items-center justify-center text-outline gap-2 border border-dashed border-outline-variant/60 rounded-2xl">
-                                  <span className="material-symbols-outlined text-4xl opacity-40">photo_camera</span>
-                                  <span className="text-[11px] font-bold">Sem foto 'Antes'</span>
-                                </div>
-                              )}
-                              <div className="absolute bottom-3 left-3 bg-[#1c1b1af0] backdrop-blur-md text-white px-3 py-1 rounded-full text-[10px] font-medium font-manrope uppercase">
-                                Antes {selectedPatient.fotosEvolucao?.find(p => p.type === 'Antes')?.date ? `(${selectedPatient.fotosEvolucao.find(p => p.type === 'Antes')?.date})` : ''}
+                        </div>
+
+                        {/* Observations banner block */}
+                        <div className="mt-6 p-5 bg-surface rounded-2xl border border-outline-variant/30">
+                          <p className="text-[11px] text-primary font-bold uppercase mb-1.5 tracking-wider font-manrope">Observações Studios da Evolução</p>
+                          <p className="text-[13px] text-on-surface font-medium leading-relaxed bg-transparent">{selectedPatient.notasEvolucao}</p>
+                        </div>
+                      </div>
+
+                      {/* Right Info panels containing Anamnese and Signature draws */}
+                      <div className="col-span-12 lg:col-span-4 space-y-6">
+
+                        {/* Anamnese Summary block */}
+                        <div className="bg-white-pure rounded-3xl p-6 border border-outline-variant shadow-sm">
+                          <div className="flex justify-between items-center mb-4">
+                            <h4 className="font-manrope text-[15px] font-bold text-on-surface">Ficha de Anamnese</h4>
+                            <span
+                              onClick={() => setActivePatientSubTab('anamnese')}
+                              className="material-symbols-outlined text-primary cursor-pointer hover:underline text-[18px] hover:scale-110 transition-transform"
+                              title="Abrir Ficha de Anamnese"
+                            >
+                              open_in_new
+                            </span>
+                          </div>
+
+                          <div className="space-y-4">
+                            <div className="flex items-start gap-2.5">
+                              <span className="material-symbols-outlined text-error text-[18px] mt-0.5">warning</span>
+                              <div>
+                                <p className="font-manrope text-[11px] font-bold text-on-surface leading-none">Alergias / Contraindicações</p>
+                                <p className="text-[12px] text-on-surface-variant mt-1">{selectedPatient.alergias}</p>
                               </div>
-                              {selectedPatient.fotoAntes && (
-                                <button 
-                                  onClick={() => setActiveLightboxImage(selectedPatient.fotoAntes)}
-                                  className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white-pure font-bold text-[12px] gap-1 cursor-pointer print-hidden"
-                                  aria-label="Abrir foto em tela cheia"
-                                >
-                                  <span className="material-symbols-outlined">zoom_in</span> Abrir / Visualizar
-                                </button>
-                              )}
-                              {selectedPatient.fotoAntes && (
-                                /* Pista visual no iPad/iPhone, onde nao existe hover. */
-                                <span className="touch-only absolute top-3 right-3 items-center justify-center w-9 h-9 rounded-full bg-black/55 text-white-pure pointer-events-none print-hidden">
-                                  <span className="material-symbols-outlined text-[20px]">zoom_in</span>
-                                </span>
-                              )}
                             </div>
-                            
-                            <div className="relative rounded-2xl overflow-hidden shadow-inner group bg-surface border border-outline-variant/30">
-                              {selectedPatient.fotoDepois ? (
-                                <Image width={500} height={500} unoptimized className="w-full h-48 sm:h-56 md:h-60 object-cover print-photo" src={selectedPatient.fotoDepois} alt="Evolução Depois" sizes="(max-width: 768px) 100vw, 500px" />
-                              ) : (
-                                <div className="w-full h-48 sm:h-56 md:h-60 bg-surface-container-highest/30 flex flex-col items-center justify-center text-outline gap-2 border border-dashed border-outline-variant/60 rounded-2xl">
-                                  <span className="material-symbols-outlined text-4xl opacity-40">photo_camera</span>
-                                  <span className="text-[11px] font-bold">Sem foto 'Depois'</span>
-                                </div>
-                              )}
-                              <div className="absolute bottom-3 left-3 bg-primary text-white-pure px-3 py-1 rounded-full text-[10px] font-medium font-manrope uppercase">
-                                Depois {selectedPatient.fotosEvolucao?.find(p => p.type === 'Depois')?.date ? `(${selectedPatient.fotosEvolucao.find(p => p.type === 'Depois')?.date})` : ''}
+
+                            <div className="flex items-start gap-2.5">
+                              <span className="material-symbols-outlined text-primary text-[18px] mt-0.5">medication</span>
+                              <div>
+                                <p className="font-manrope text-[11px] font-bold text-on-surface leading-none">Uso de Medicamentos</p>
+                                <p className="text-[12px] text-on-surface-variant mt-1">{selectedPatient.medicacoes}</p>
                               </div>
-                              {selectedPatient.fotoDepois && (
-                                <button 
-                                  onClick={() => setActiveLightboxImage(selectedPatient.fotoDepois)}
-                                  className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white-pure font-bold text-[12px] gap-1 cursor-pointer print-hidden"
-                                  aria-label="Abrir foto em tela cheia"
-                                >
-                                  <span className="material-symbols-outlined">zoom_in</span> Abrir / Visualizar
-                                </button>
-                              )}
-                              {selectedPatient.fotoDepois && (
-                                /* Pista visual no iPad/iPhone, onde nao existe hover. */
-                                <span className="touch-only absolute top-3 right-3 items-center justify-center w-9 h-9 rounded-full bg-black/55 text-white-pure pointer-events-none print-hidden">
-                                  <span className="material-symbols-outlined text-[20px]">zoom_in</span>
-                                </span>
-                              )}
                             </div>
-                          </div>
-                        )}
 
-                        {/* Chronological Photo Gallery */}
-                        <div className="border-t border-outline-variant/40 pt-6 print-hidden">
-                          <h4 className="font-manrope text-[14px] font-bold text-primary mb-4">Galeria de Acompanhamento Cronológico</h4>
-                          {carregandoDetalhes && (!selectedPatient.fotosEvolucao || selectedPatient.fotosEvolucao.length === 0) ? (
-                            <p className="text-[11px] text-on-surface-variant italic">Carregando fotos do prontuário...</p>
-                          ) : (!selectedPatient.fotosEvolucao || selectedPatient.fotosEvolucao.length === 0) ? (
-                            <p className="text-[11px] text-on-surface-variant italic">Nenhuma foto carregada na galeria. Clique em "Nova Foto" para começar o histórico do paciente.</p>
-                          ) : (
-                            <div className="grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-4">
-                              {selectedPatient.fotosEvolucao.map(photo => {
-                                const isSelected = compareSelectedIds.includes(photo.id);
-                                return (
-                                  <div key={photo.id} className={`relative rounded-xl overflow-hidden border transition-all ${isSelected ? 'border-primary ring-2 ring-primary/20 scale-[0.98]' : 'border-outline-variant/40 bg-surface'}`}>
-                                    <button
-                                      type="button"
-                                      onClick={() => setActiveLightboxImage(photo.url)}
-                                      className="block w-full cursor-pointer"
-                                      aria-label={`Abrir foto de ${photo.date} em tela cheia`}
-                                    >
-                                      <Image width={500} height={500} unoptimized src={photo.url} className="w-full h-24 object-cover" alt={`Foto ${photo.type} de ${photo.date}`} sizes="(max-width: 768px) 100vw, 500px" />
-                                    </button>
-
-                                    {/*
-                                      Acoes sempre visiveis. Antes ficavam num overlay que so aparecia
-                                      no hover, o que as tornava inalcancaveis no iPad (sem mouse nao ha hover).
-                                    */}
-                                    <div className="absolute top-1 right-1 flex items-center gap-1">
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          setEditingPhoto(photo);
-                                        }}
-                                        className="w-7 h-7 rounded-full bg-black/55 hover:bg-black/75 active:bg-black/80 transition-colors flex items-center justify-center cursor-pointer shrink-0"
-                                        title="Editar data e observação"
-                                        aria-label="Editar data e observação da foto"
-                                      >
-                                        <span className="material-symbols-outlined text-[15px] text-white-pure">edit</span>
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          showConfirm('Tem certeza que deseja apagar esta foto do histórico?', async () => {
-                                            try {
-                                              const updatedPhotos = (selectedPatient.fotosEvolucao || []).filter(p => p.id !== photo.id);
-                                              let updateField: any = { fotos_evolucao: updatedPhotos };
-                                              if (selectedPatient.fotoAntes === photo.url) updateField.foto_antes = null;
-                                              if (selectedPatient.fotoDepois === photo.url) updateField.foto_depois = null;
-
-                                              const { error } = await supabase.from('clientes').update(updateField).eq('id', selectedPatient.id);
-                                              if (error) throw error;
-
-                                              setPatients(prev => prev.map(p => {
-                                                if (p.id !== selectedPatient.id) return p;
-                                                return {
-                                                  ...p,
-                                                  fotosEvolucao: updatedPhotos,
-                                                  fotoAntes: p.fotoAntes === photo.url ? '' : p.fotoAntes,
-                                                  fotoDepois: p.fotoDepois === photo.url ? '' : p.fotoDepois
-                                                };
-                                              }));
-                                              showAlert('Foto apagada com sucesso!');
-                                            } catch (err: any) {
-                                              showAlert('Erro ao apagar: ' + err.message);
-                                            }
-                                          });
-                                        }}
-                                        className="w-7 h-7 rounded-full bg-black/55 hover:bg-error/80 active:bg-error/90 transition-colors flex items-center justify-center cursor-pointer shrink-0"
-                                        title="Apagar foto"
-                                        aria-label="Apagar foto"
-                                      >
-                                        <span className="material-symbols-outlined text-[15px] text-[#ff6b6b]">delete</span>
-                                      </button>
-                                    </div>
-
-                                    <div className="p-1.5 text-center">
-                                      <p className="text-[9px] font-bold text-on-surface truncate">{photo.date}</p>
-                                      <span className={`inline-block mt-0.5 px-2 py-0.2 rounded text-[7px] font-extrabold uppercase ${photo.type === 'Antes' ? 'bg-[#735c00]/10 text-[#735c00]' : (photo.type === 'Depois' ? 'bg-[#7B2FBE]/10 text-[#7B2FBE]' : 'bg-surface-container-highest text-on-surface-variant')}`}>
-                                        {photo.type}
-                                      </span>
-                                      {photo.observacao && (
-                                        <p className="mt-1 text-[8px] leading-snug text-on-surface-variant line-clamp-2" title={photo.observacao}>
-                                          {photo.observacao}
-                                        </p>
-                                      )}
-                                      {isComparing && (
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            if (isSelected) {
-                                              setCompareSelectedIds(prev => prev.filter(id => id !== photo.id));
-                                            } else {
-                                              if (compareSelectedIds.length >= 2) {
-                                                showAlert('Você pode selecionar no máximo 2 fotos para comparação.');
-                                                return;
-                                              }
-                                              setCompareSelectedIds(prev => [...prev, photo.id]);
-                                            }
-                                          }}
-                                          className={`mt-1.5 w-full py-1.5 rounded text-[8px] font-black uppercase cursor-pointer transition-colors ${isSelected ? 'bg-primary text-white-pure' : 'bg-surface-container-highest text-on-surface hover:bg-primary/10'}`}
-                                        >
-                                          {isSelected ? 'Selecionada' : 'Comparar'}
-                                        </button>
-                                      )}
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Observations banner block */}
-                      <div className="mt-6 p-5 bg-surface rounded-2xl border border-outline-variant/30">
-                        <p className="text-[11px] text-primary font-bold uppercase mb-1.5 tracking-wider font-manrope">Observações Studios da Evolução</p>
-                        <p className="text-[13px] text-on-surface font-medium leading-relaxed bg-transparent">{selectedPatient.notasEvolucao}</p>
-                      </div>
-                    </div>
-
-                    {/* Right Info panels containing Anamnese and Signature draws */}
-                    <div className="col-span-12 lg:col-span-4 space-y-6">
-                      
-                      {/* Anamnese Summary block */}
-                      <div className="bg-white-pure rounded-3xl p-6 border border-outline-variant shadow-sm">
-                        <div className="flex justify-between items-center mb-4">
-                          <h4 className="font-manrope text-[15px] font-bold text-on-surface">Ficha de Anamnese</h4>
-                          <span 
-                            onClick={() => setActivePatientSubTab('anamnese')}
-                            className="material-symbols-outlined text-primary cursor-pointer hover:underline text-[18px] hover:scale-110 transition-transform"
-                            title="Abrir Ficha de Anamnese"
-                          >
-                            open_in_new
-                          </span>
-                        </div>
-                        
-                        <div className="space-y-4">
-                          <div className="flex items-start gap-2.5">
-                            <span className="material-symbols-outlined text-error text-[18px] mt-0.5">warning</span>
-                            <div>
-                              <p className="font-manrope text-[11px] font-bold text-on-surface leading-none">Alergias / Contraindicações</p>
-                              <p className="text-[12px] text-on-surface-variant mt-1">{selectedPatient.alergias}</p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-start gap-2.5">
-                            <span className="material-symbols-outlined text-primary text-[18px] mt-0.5">medication</span>
-                            <div>
-                              <p className="font-manrope text-[11px] font-bold text-on-surface leading-none">Uso de Medicamentos</p>
-                              <p className="text-[12px] text-on-surface-variant mt-1">{selectedPatient.medicacoes}</p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-start gap-2.5">
-                            <span className="material-symbols-outlined text-tertiary text-[18px] mt-0.5">history_edu</span>
-                            <div>
-                              <p className="font-manrope text-[11px] font-bold text-on-surface leading-none">Histórico de Estética</p>
-                              <p className="text-[12px] text-on-surface-variant mt-1">{selectedPatient.procedimentosAnteriores}</p>
+                            <div className="flex items-start gap-2.5">
+                              <span className="material-symbols-outlined text-tertiary text-[18px] mt-0.5">history_edu</span>
+                              <div>
+                                <p className="font-manrope text-[11px] font-bold text-on-surface leading-none">Histórico de Estética</p>
+                                <p className="text-[12px] text-on-surface-variant mt-1">{selectedPatient.procedimentosAnteriores}</p>
+                              </div>
                             </div>
                           </div>
                         </div>
+
                       </div>
 
-                    </div>
+                      {/* Full Timeline history block (Image 2) */}
+                      <div id="protocolos-section" className="col-span-12 bg-white-pure rounded-3xl p-8 border border-outline-variant shadow-sm">
+                        <h3 className="font-manrope text-[16px] font-bold text-primary mb-6">Protocolos</h3>
+                        <div className="mb-8 flex flex-col gap-3 p-5 bg-[#fcfaf7] rounded-2xl border border-[#d3c5b8]/50 shadow-sm relative">
+                          <h4 className="font-manrope text-[14px] font-bold text-[#7B2FBE]">Descrever Novo Protocolo de Atendimento</h4>
+                          <textarea
+                            id="novoProtocolo"
+                            className="w-full h-24 p-3 text-[13px] bg-white-pure border border-[#d3c5b8] rounded-xl focus:outline-none focus:border-[#7B2FBE] resize-none text-on-surface"
+                            placeholder="Ex: Realizado limpeza profunda, aplicação de peeling 30%, cliente orientada sobre home-care..."
+                          ></textarea>
+                          <div className="flex justify-end mt-1">
+                            <button
+                              className="px-5 py-2 bg-[#7B2FBE] text-white-pure font-bold font-manrope text-[12px] rounded-xl hover:bg-[#634425] transition-colors shadow-md"
+                              onClick={async () => {
+                                const el = document.getElementById('novoProtocolo') as HTMLTextAreaElement;
+                                if (el && el.value.trim() !== '') {
+                                  if (!selectedPatient.id) {
+                                    showAlert('Selecione um cliente para adicionar o protocolo.');
+                                    return;
+                                  }
+                                  const text = el.value.trim();
+                                  const newTimelineItem = {
+                                    id: Date.now().toString(),
+                                    date: new Date().toLocaleDateString('pt-BR'),
+                                    title: 'Procedimento Clínico',
+                                    description: text,
+                                    category: 'Procedimento',
+                                    status: 'Concluído'
+                                  };
+                                  const updatedTimeline = [newTimelineItem, ...(selectedPatient.historico || [])];
+                                  try {
+                                    const { error } = await supabase
+                                      .from('clientes')
+                                      .update({ historico: updatedTimeline })
+                                      .eq('id', selectedPatient.id);
+                                    if (error) throw error;
 
-                    {/* Full Timeline history block (Image 2) */}
-                    <div id="protocolos-section" className="col-span-12 bg-white-pure rounded-3xl p-8 border border-outline-variant shadow-sm">
-                      <h3 className="font-manrope text-[16px] font-bold text-primary mb-6">Protocolos</h3>
-                      <div className="mb-8 flex flex-col gap-3 p-5 bg-[#fcfaf7] rounded-2xl border border-[#d3c5b8]/50 shadow-sm relative">
-                        <h4 className="font-manrope text-[14px] font-bold text-[#7B2FBE]">Descrever Novo Protocolo de Atendimento</h4>
-                        <textarea 
-                          id="novoProtocolo"
-                          className="w-full h-24 p-3 text-[13px] bg-white-pure border border-[#d3c5b8] rounded-xl focus:outline-none focus:border-[#7B2FBE] resize-none text-on-surface"
-                          placeholder="Ex: Realizado limpeza profunda, aplicação de peeling 30%, cliente orientada sobre home-care..."
-                        ></textarea>
-                        <div className="flex justify-end mt-1">
-                          <button 
-                            className="px-5 py-2 bg-[#7B2FBE] text-white-pure font-bold font-manrope text-[12px] rounded-xl hover:bg-[#634425] transition-colors shadow-md" 
-                            onClick={async () => {
-                              const el = document.getElementById('novoProtocolo') as HTMLTextAreaElement;
-                              if (el && el.value.trim() !== '') {
-                                if (!selectedPatient.id) {
-                                  showAlert('Selecione um cliente para adicionar o protocolo.');
-                                  return;
+                                    setPatients(prev => prev.map(p => p.id === selectedPatient.id ? { ...p, historico: updatedTimeline } : p));
+                                    showAlert('Protocolo adicionado ao prontuário do cliente!');
+                                    el.value = '';
+                                  } catch (err: any) {
+                                    console.error('Error adding protocol:', err);
+                                    showAlert(`Erro ao salvar protocolo: ${err.message}`);
+                                  }
+                                } else {
+                                  showAlert('Por favor, descreva o protocolo antes de adicionar.');
                                 }
-                                const text = el.value.trim();
-                                const newTimelineItem = {
-                                  id: Date.now().toString(),
-                                  date: new Date().toLocaleDateString('pt-BR'),
-                                  title: 'Procedimento Clínico',
-                                  description: text,
-                                  category: 'Procedimento',
-                                  status: 'Concluído'
-                                };
-                                const updatedTimeline = [newTimelineItem, ...(selectedPatient.historico || [])];
-                                try {
-                                  const { error } = await supabase
-                                    .from('clientes')
-                                    .update({ historico: updatedTimeline })
-                                    .eq('id', selectedPatient.id);
-                                  if (error) throw error;
-                                  
-                                  setPatients(prev => prev.map(p => p.id === selectedPatient.id ? { ...p, historico: updatedTimeline } : p));
-                                  showAlert('Protocolo adicionado ao prontuário do cliente!');
-                                  el.value = '';
-                                } catch (err: any) {
-                                  console.error('Error adding protocol:', err);
-                                  showAlert(`Erro ao salvar protocolo: ${err.message}`);
-                                }
-                              } else {
-                                showAlert('Por favor, descreva o protocolo antes de adicionar.');
-                              }
-                            }}
-                          >Adicionar Protocolo</button>
+                              }}
+                            >Adicionar Protocolo</button>
+                          </div>
                         </div>
-                      </div>
-                      <div className="relative">
-                        <div className="absolute left-[24px] top-2 bottom-2 w-[1px] bg-surface-container-high"></div>
-                        <div className="space-y-8">
-                          {selectedPatient.historico.map((item) => (
-                            <div key={item.id} className="relative flex gap-6 items-start">
-                              <div className="z-10 bg-primary w-12 h-12 rounded-full flex items-center justify-center shadow border-4 border-white-pure text-white-pure">
-                                <span className="material-symbols-outlined text-[18px]">
-                                  {item.category === 'Procedimento' ? 'face' : 'chat_bubble'}
-                                </span>
-                              </div>
-                              <div className="flex-1 pt-1 bg-surface-container/10 p-4 rounded-xl border border-outline-variant/30">
-                                <div className="flex justify-between items-center mb-1 flex-wrap gap-2">
-                                  <h4 className="font-manrope text-[13px] font-bold text-on-surface">{item.title}</h4>
-                                  <span className="text-[11px] text-on-surface-variant font-medium">{item.date}</span>
+                        <div className="relative">
+                          <div className="absolute left-[24px] top-2 bottom-2 w-[1px] bg-surface-container-high"></div>
+                          <div className="space-y-8">
+                            {selectedPatient.historico.map((item) => (
+                              <div key={item.id} className="relative flex gap-6 items-start">
+                                <div className="z-10 bg-primary w-12 h-12 rounded-full flex items-center justify-center shadow border-4 border-white-pure text-white-pure">
+                                  <span className="material-symbols-outlined text-[18px]">
+                                    {item.category === 'Procedimento' ? 'face' : 'chat_bubble'}
+                                  </span>
                                 </div>
-                                <div className="absolute right-4 top-4 flex gap-2">
-                                  <button onClick={() => { setEditingTimelineItemId(item.id); setEditingTimelineText(item.description); }} className="text-on-surface-variant hover:text-primary transition-colors">
-                                    <span className="material-symbols-outlined text-[16px]">edit</span>
-                                  </button>
-                                  <button onClick={() => deleteTimelineItem(selectedPatient.id, item.id)} className="text-on-surface-variant hover:text-error transition-colors">
-                                    <span className="material-symbols-outlined text-[16px]">delete</span>
-                                  </button>
-                                </div>
-                                {editingTimelineItemId === item.id ? (
-                                  <div className="mt-2 space-y-2">
-                                    <textarea 
-                                      className="w-full bg-white-pure border border-outline-variant rounded-xl p-3 text-[13px] text-on-surface focus:outline-none focus:border-primary resize-none" 
-                                      rows={3} 
-                                      value={editingTimelineText}
-                                      onChange={(e) => setEditingTimelineText(e.target.value)}
-                                    ></textarea>
-                                    <div className="flex justify-end gap-2">
-                                      <button onClick={() => setEditingTimelineItemId(null)} className="px-3 py-1.5 text-[11px] font-bold text-on-surface-variant hover:bg-surface-container rounded-lg">Cancelar</button>
-                                      <button onClick={() => saveTimelineItem(selectedPatient.id, item.id)} className="px-3 py-1.5 text-[11px] font-bold bg-primary text-white-pure hover:opacity-90 rounded-lg">Salvar</button>
-                                    </div>
+                                <div className="flex-1 pt-1 bg-surface-container/10 p-4 rounded-xl border border-outline-variant/30">
+                                  <div className="flex justify-between items-center mb-1 flex-wrap gap-2">
+                                    <h4 className="font-manrope text-[13px] font-bold text-on-surface">{item.title}</h4>
+                                    <span className="text-[11px] text-on-surface-variant font-medium">{item.date}</span>
                                   </div>
-                                ) : (
-                                  <p className="text-[12px] text-on-surface-variant leading-relaxed mt-1">{item.description}</p>
-                                )}
-                                <div className="flex flex-wrap gap-2 mt-3">
-                                  <span className="bg-[#fed65b] text-[#745c00] px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase">
-                                    {item.category}
-                                  </span>
-                                  <span className="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase">
-                                    {item.status}
-                                  </span>
-                                  {item.assinaturaUrl ? (
-                                    <button
-                                      onClick={() => setActiveLightboxImage(item.assinaturaUrl!)}
-                                      className="flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase hover:bg-emerald-100 transition-colors cursor-pointer"
-                                    >
-                                      <span className="material-symbols-outlined text-[12px]">draw</span>Ver assinatura
+                                  <div className="absolute right-4 top-4 flex gap-2">
+                                    <button onClick={() => { setEditingTimelineItemId(item.id); setEditingTimelineText(item.description); }} className="text-on-surface-variant hover:text-primary transition-colors">
+                                      <span className="material-symbols-outlined text-[16px]">edit</span>
                                     </button>
-                                  ) : item.assinaturaDispensadaMotivo ? (
-                                    <span
-                                      className="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase"
-                                      title={item.assinaturaDispensadaMotivo}
-                                    >
-                                      Sem assinatura
+                                    <button onClick={() => deleteTimelineItem(selectedPatient.id, item.id)} className="text-on-surface-variant hover:text-error transition-colors">
+                                      <span className="material-symbols-outlined text-[16px]">delete</span>
+                                    </button>
+                                  </div>
+                                  {editingTimelineItemId === item.id ? (
+                                    <div className="mt-2 space-y-2">
+                                      <textarea
+                                        className="w-full bg-white-pure border border-outline-variant rounded-xl p-3 text-[13px] text-on-surface focus:outline-none focus:border-primary resize-none"
+                                        rows={3}
+                                        value={editingTimelineText}
+                                        onChange={(e) => setEditingTimelineText(e.target.value)}
+                                      ></textarea>
+                                      <div className="flex justify-end gap-2">
+                                        <button onClick={() => setEditingTimelineItemId(null)} className="px-3 py-1.5 text-[11px] font-bold text-on-surface-variant hover:bg-surface-container rounded-lg">Cancelar</button>
+                                        <button onClick={() => saveTimelineItem(selectedPatient.id, item.id)} className="px-3 py-1.5 text-[11px] font-bold bg-primary text-white-pure hover:opacity-90 rounded-lg">Salvar</button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <p className="text-[12px] text-on-surface-variant leading-relaxed mt-1">{item.description}</p>
+                                  )}
+                                  <div className="flex flex-wrap gap-2 mt-3">
+                                    <span className="bg-[#fed65b] text-[#745c00] px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase">
+                                      {item.category}
                                     </span>
-                                  ) : null}
-                                </div>
-                                {item.assinaturaAceiteEm && (
-                                  <p className="text-[10px] text-on-surface-variant/70 mt-1.5">
-                                    Assinatura aceita eletronicamente em {new Date(item.assinaturaAceiteEm).toLocaleString('pt-BR')}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                  </div>
-                )}
-
-                {/* Anamnese */}
-                {activePatientSubTab === 'anamnese' && (
-                  <div>
-                    {anamneseAtiva ? (
-                      <AnamneseForm
-                        templateId={anamneseAtiva}
-                        patientName={selectedPatient.nome}
-                        onCancel={() => setAnamneseAtiva(null)}
-                        onSave={(payload) => handleSalvarAnamnese(anamneseAtiva, payload)}
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-                        <span className="material-symbols-outlined text-6xl text-outline/40">assignment</span>
-                        <div>
-                          <p className="font-bold text-on-surface text-[15px]">Nenhuma ficha selecionada</p>
-                          <p className="text-[13px] text-on-surface-variant mt-1 max-w-sm">Escolha um modelo de anamnese para preencher com o cliente. É possível preencher quantas fichas forem necessárias, uma para cada procedimento.</p>
-                        </div>
-                        <button
-                          onClick={() => setAnamneseModalAberto(true)}
-                          className="px-6 py-3 bg-primary text-white-pure font-bold rounded-xl text-[13px] shadow-md hover:opacity-90 transition-all flex items-center gap-2 cursor-pointer"
-                        >
-                          <span className="material-symbols-outlined text-[18px]">add</span>
-                          Escolher Modelo
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                 {/* Interactive Studiol Finance Sub-Tab */}
-                {activePatientSubTab === 'financeiro' && (
-                  <div className="space-y-6 animate-fade-in">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                      <div className="bg-[#fcfaf7] rounded-2xl p-4 border border-outline-variant/60">
-                        <p className="text-[10px] text-outline font-extrabold uppercase tracking-widest mb-1">Total Faturado</p>
-                        <p className="font-manrope text-[18px] font-black text-on-surface">
-                          R$ {((patientFinancials[selectedPatient.id] || []).reduce((acc, item) => acc + item.price, 0)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                        </p>
-                      </div>
-                      <div className="bg-[#ecf7ed] rounded-2xl p-4 border border-emerald-200/50">
-                        <p className="text-[10px] text-emerald-800 font-extrabold uppercase tracking-widest mb-1">Total Confirmado (Pago)</p>
-                        <p className="font-manrope text-[18px] font-black text-emerald-700">
-                          R$ {((patientFinancials[selectedPatient.id] || []).filter(i => i.status === 'Pago').reduce((acc, item) => acc + item.price, 0)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                        </p>
-                      </div>
-                      <div className="bg-[#fff9eb] rounded-2xl p-4 border border-amber-200/50">
-                        <p className="text-[10px] text-amber-800 font-extrabold uppercase tracking-widest mb-1">Pendente / Parcelas</p>
-                        <p className="font-manrope text-[18px] font-black text-amber-700">
-                          R$ {((patientFinancials[selectedPatient.id] || []).filter(i => i.status === 'Pendente').reduce((acc, item) => acc + item.price, 0)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                      {/* Billed items table (Left) */}
-                      <div className="lg:col-span-8 bg-white-pure p-6 rounded-3xl border border-outline-variant/70 shadow-sm">
-                        <div className="flex justify-between items-center mb-5 flex-wrap gap-2">
-                          <h4 className="font-manrope text-[15px] font-bold text-on-surface">Transações Studios Registradas</h4>
-                          <span className="text-[10px] text-outline font-semibold">ICP-Brasil Autenticado</span>
-                        </div>
-
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-left border-collapse">
-                            <thead>
-                              <tr className="border-b border-outline-variant/60 text-[10px] text-outline uppercase font-black tracking-wider">
-                                <th className="py-2 pb-3">Data</th>
-                                <th className="py-2 pb-3">Descrição / Procedimento</th>
-                                <th className="py-2 pb-3">Método</th>
-                                <th className="py-2 pb-3">Valor</th>
-                                <th className="py-2 pb-3 text-right">Status</th>
-                              </tr>
-                            </thead>
-                            <tbody className="divide-y divide-outline-variant/30 text-[12px]">
-                              {((patientFinancials[selectedPatient.id] || [])).map((item) => (
-                                <tr key={item.id} className="hover:bg-surface-container/20 group">
-                                  <td className="py-3.5 font-medium text-on-surface-variant">{item.date}</td>
-                                  <td className="py-3.5">
-                                    <p className="font-bold text-on-surface font-manrope">{item.procedure}</p>
-                                    <p className="text-[10px] text-outline mt-0.5">{item.description}</p>
-                                  </td>
-                                  <td className="py-3.5 text-on-surface-variant font-medium">{item.method}</td>
-                                  <td className="py-3.5 font-bold font-manrope text-primary">R$ {item.price.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-                                  <td className="py-3.5 text-right">
-                                    <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
-                                      item.status === 'Pago' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-                                    }`}>
+                                    <span className="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase">
                                       {item.status}
                                     </span>
-                                  </td>
-                                </tr>
-                              ))}
-                              {((patientFinancials[selectedPatient.id] || [])).length === 0 && (
-                                <tr>
-                                  <td colSpan={5} className="py-8 text-center text-outline text-[11px] font-medium">Nenhum faturamento lançado para este cliente.</td>
-                                </tr>
-                              )}
-                            </tbody>
-                          </table>
+                                    {item.assinaturaUrl ? (
+                                      <button
+                                        onClick={() => setActiveLightboxImage(item.assinaturaUrl!)}
+                                        className="flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase hover:bg-emerald-100 transition-colors cursor-pointer"
+                                      >
+                                        <span className="material-symbols-outlined text-[12px]">draw</span>Ver assinatura
+                                      </button>
+                                    ) : item.assinaturaDispensadaMotivo ? (
+                                      <span
+                                        className="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase"
+                                        title={item.assinaturaDispensadaMotivo}
+                                      >
+                                        Sem assinatura
+                                      </span>
+                                    ) : null}
+                                  </div>
+                                  {item.assinaturaAceiteEm && (
+                                    <p className="text-[10px] text-on-surface-variant/70 mt-1.5">
+                                      Assinatura aceita eletronicamente em {new Date(item.assinaturaAceiteEm).toLocaleString('pt-BR')}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       </div>
 
-                      {/* Quick launch panel (Right) */}
-                      <div className="lg:col-span-4 bg-white-pure p-6 rounded-3xl border border-outline-variant/70 shadow-sm space-y-4">
-                        <h4 className="font-manrope text-[14px] font-black text-on-surface">Lançar Nova Cobrança</h4>
-                        <div className="space-y-3.5 text-[11px] font-bold text-on-surface-variant">
+                    </div>
+                  )}
+
+                  {/* Anamnese */}
+                  {activePatientSubTab === 'anamnese' && (
+                    <div>
+                      {anamneseAtiva ? (
+                        <AnamneseForm
+                          templateId={anamneseAtiva}
+                          patientName={selectedPatient.nome}
+                          onCancel={() => setAnamneseAtiva(null)}
+                          onSave={(payload) => handleSalvarAnamnese(anamneseAtiva, payload)}
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
+                          <span className="material-symbols-outlined text-6xl text-outline/40">assignment</span>
                           <div>
-                            <label className="block mb-1">Procedimento</label>
-                            <input 
-                              type="text" 
-                              id="new_proc_name"
-                              placeholder="Ex: Preenchimento labial"
-                              className="w-full bg-surface border border-outline-variant rounded-xl p-2.5 focus:outline-none focus:border-primary text-[12px]" 
-                            />
+                            <p className="font-bold text-on-surface text-[15px]">Nenhuma ficha selecionada</p>
+                            <p className="text-[13px] text-on-surface-variant mt-1 max-w-sm">Escolha um modelo de anamnese para preencher com o cliente. É possível preencher quantas fichas forem necessárias, uma para cada procedimento.</p>
                           </div>
-                          <div>
-                            <label className="block mb-1">Valor (R$)</label>
-                            <input 
-                              type="number" 
-                              id="new_proc_val"
-                              placeholder="1200" 
-                              className="w-full bg-surface border border-outline-variant rounded-xl p-2.5 focus:outline-none focus:border-primary text-[12px]" 
-                            />
+                          <button
+                            onClick={() => setAnamneseModalAberto(true)}
+                            className="px-6 py-3 bg-primary text-white-pure font-bold rounded-xl text-[13px] shadow-md hover:opacity-90 transition-all flex items-center gap-2 cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">add</span>
+                            Escolher Modelo
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Interactive Studiol Finance Sub-Tab */}
+                  {activePatientSubTab === 'financeiro' && (
+                    <div className="space-y-6 animate-fade-in">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div className="bg-[#fcfaf7] rounded-2xl p-4 border border-outline-variant/60">
+                          <p className="text-[10px] text-outline font-extrabold uppercase tracking-widest mb-1">Total Faturado</p>
+                          <p className="font-manrope text-[18px] font-black text-on-surface">
+                            R$ {((patientFinancials[selectedPatient.id] || []).reduce((acc, item) => acc + item.price, 0)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          </p>
+                        </div>
+                        <div className="bg-[#ecf7ed] rounded-2xl p-4 border border-emerald-200/50">
+                          <p className="text-[10px] text-emerald-800 font-extrabold uppercase tracking-widest mb-1">Total Confirmado (Pago)</p>
+                          <p className="font-manrope text-[18px] font-black text-emerald-700">
+                            R$ {((patientFinancials[selectedPatient.id] || []).filter(i => i.status === 'Pago').reduce((acc, item) => acc + item.price, 0)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          </p>
+                        </div>
+                        <div className="bg-[#fff9eb] rounded-2xl p-4 border border-amber-200/50">
+                          <p className="text-[10px] text-amber-800 font-extrabold uppercase tracking-widest mb-1">Pendente / Parcelas</p>
+                          <p className="font-manrope text-[18px] font-black text-amber-700">
+                            R$ {((patientFinancials[selectedPatient.id] || []).filter(i => i.status === 'Pendente').reduce((acc, item) => acc + item.price, 0)).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        {/* Billed items table (Left) */}
+                        <div className="lg:col-span-8 bg-white-pure p-6 rounded-3xl border border-outline-variant/70 shadow-sm">
+                          <div className="flex justify-between items-center mb-5 flex-wrap gap-2">
+                            <h4 className="font-manrope text-[15px] font-bold text-on-surface">Transações Studios Registradas</h4>
+                            <span className="text-[10px] text-outline font-semibold">ICP-Brasil Autenticado</span>
                           </div>
-                          <div className="grid grid-cols-2 gap-3">
+
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                              <thead>
+                                <tr className="border-b border-outline-variant/60 text-[10px] text-outline uppercase font-black tracking-wider">
+                                  <th className="py-2 pb-3">Data</th>
+                                  <th className="py-2 pb-3">Descrição / Procedimento</th>
+                                  <th className="py-2 pb-3">Método</th>
+                                  <th className="py-2 pb-3">Valor</th>
+                                  <th className="py-2 pb-3 text-right">Status</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-outline-variant/30 text-[12px]">
+                                {((patientFinancials[selectedPatient.id] || [])).map((item) => (
+                                  <tr key={item.id} className="hover:bg-surface-container/20 group">
+                                    <td className="py-3.5 font-medium text-on-surface-variant">{item.date}</td>
+                                    <td className="py-3.5">
+                                      <p className="font-bold text-on-surface font-manrope">{item.procedure}</p>
+                                      <p className="text-[10px] text-outline mt-0.5">{item.description}</p>
+                                    </td>
+                                    <td className="py-3.5 text-on-surface-variant font-medium">{item.method}</td>
+                                    <td className="py-3.5 font-bold font-manrope text-primary">R$ {item.price.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                                    <td className="py-3.5 text-right">
+                                      <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${item.status === 'Pago' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                                        }`}>
+                                        {item.status}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                ))}
+                                {((patientFinancials[selectedPatient.id] || [])).length === 0 && (
+                                  <tr>
+                                    <td colSpan={5} className="py-8 text-center text-outline text-[11px] font-medium">Nenhum faturamento lançado para este cliente.</td>
+                                  </tr>
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        </div>
+
+                        {/* Quick launch panel (Right) */}
+                        <div className="lg:col-span-4 bg-white-pure p-6 rounded-3xl border border-outline-variant/70 shadow-sm space-y-4">
+                          <h4 className="font-manrope text-[14px] font-black text-on-surface">Lançar Nova Cobrança</h4>
+                          <div className="space-y-3.5 text-[11px] font-bold text-on-surface-variant">
                             <div>
-                              <label className="block mb-1">Método</label>
-                              <select id="new_proc_method" className="w-full bg-surface border border-outline-variant rounded-xl p-2.5 focus:outline-none focus:border-primary text-[12px]">
-                                <option value="PIX">PIX</option>
-                                <option value="Cartão">Cartão</option>
-                                <option value="Boleto">Boleto</option>
-                              </select>
+                              <label className="block mb-1">Procedimento</label>
+                              <input
+                                type="text"
+                                id="new_proc_name"
+                                placeholder="Ex: Preenchimento labial"
+                                className="w-full bg-surface border border-outline-variant rounded-xl p-2.5 focus:outline-none focus:border-primary text-[12px]"
+                              />
                             </div>
                             <div>
-                              <label className="block mb-1">Status</label>
-                              <select id="new_proc_status" className="w-full bg-surface border border-outline-variant rounded-xl p-2.5 focus:outline-none focus:border-primary text-[12px]">
-                                <option value="Pago">Pago</option>
-                                <option value="Pendente">Pendente</option>
-                              </select>
+                              <label className="block mb-1">Valor (R$)</label>
+                              <input
+                                type="number"
+                                id="new_proc_val"
+                                placeholder="1200"
+                                className="w-full bg-surface border border-outline-variant rounded-xl p-2.5 focus:outline-none focus:border-primary text-[12px]"
+                              />
                             </div>
-                          </div>
-                          
-                          <button 
-                            onClick={async () => {
-                              const proc = (document.getElementById('new_proc_name') as HTMLInputElement)?.value;
-                              const val = parseFloat((document.getElementById('new_proc_val') as HTMLInputElement)?.value);
-                              const method = (document.getElementById('new_proc_method') as HTMLSelectElement)?.value;
-                              const status = (document.getElementById('new_proc_status') as HTMLSelectElement)?.value as 'Pago' | 'Pendente';
-                              
-                              if (!proc || isNaN(val)) {
-                                showAlert('Por favor, preencha o nome do procedimento e valor válidos!');
-                                return;
-                              }
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <label className="block mb-1">Método</label>
+                                <select id="new_proc_method" className="w-full bg-surface border border-outline-variant rounded-xl p-2.5 focus:outline-none focus:border-primary text-[12px]">
+                                  <option value="PIX">PIX</option>
+                                  <option value="Cartão">Cartão</option>
+                                  <option value="Boleto">Boleto</option>
+                                </select>
+                              </div>
+                              <div>
+                                <label className="block mb-1">Status</label>
+                                <select id="new_proc_status" className="w-full bg-surface border border-outline-variant rounded-xl p-2.5 focus:outline-none focus:border-primary text-[12px]">
+                                  <option value="Pago">Pago</option>
+                                  <option value="Pendente">Pendente</option>
+                                </select>
+                              </div>
+                            </div>
 
-                              const newItem: PatientFinancialItem = {
-                                id: Math.random().toString(),
-                                date: new Date().toLocaleDateString('pt-BR'),
-                                description: `${proc} - Lançado via Prontuário`,
-                                procedure: proc,
-                                price: val,
-                                status,
-                                method
-                              };
+                            <button
+                              onClick={async () => {
+                                const proc = (document.getElementById('new_proc_name') as HTMLInputElement)?.value;
+                                const val = parseFloat((document.getElementById('new_proc_val') as HTMLInputElement)?.value);
+                                const method = (document.getElementById('new_proc_method') as HTMLSelectElement)?.value;
+                                const status = (document.getElementById('new_proc_status') as HTMLSelectElement)?.value as 'Pago' | 'Pendente';
 
-                              const updatedFinancials = [newItem, ...(patientFinancials[selectedPatient.id] || [])];
-                              
-                              try {
-                                const { error: patErr } = await supabase
-                                  .from('clientes')
-                                  .update({ financials: updatedFinancials })
-                                  .eq('id', selectedPatient.id);
-                                if (patErr) throw patErr;
+                                if (!proc || isNaN(val)) {
+                                  showAlert('Por favor, preencha o nome do procedimento e valor válidos!');
+                                  return;
+                                }
 
-                                const { error: txErr } = await supabase
-                                  .from('cobrancas')
-                                  .insert([{
-                                    description: `${proc} - ${selectedPatient.nome}`,
-                                    date: new Date().toLocaleDateString('pt-BR'),
-                                    category: 'Procedimento',
+                                const newItem: PatientFinancialItem = {
+                                  id: Math.random().toString(),
+                                  date: new Date().toLocaleDateString('pt-BR'),
+                                  description: `${proc} - Lançado via Prontuário`,
+                                  procedure: proc,
+                                  price: val,
+                                  status,
+                                  method
+                                };
+
+                                const updatedFinancials = [newItem, ...(patientFinancials[selectedPatient.id] || [])];
+
+                                try {
+                                  const { error: patErr } = await supabase
+                                    .from('clientes')
+                                    .update({ financials: updatedFinancials })
+                                    .eq('id', selectedPatient.id);
+                                  if (patErr) throw patErr;
+
+                                  const { error: txErr } = await supabase
+                                    .from('cobrancas')
+                                    .insert([{
+                                      description: `${proc} - ${selectedPatient.nome}`,
+                                      date: new Date().toLocaleDateString('pt-BR'),
+                                      category: 'Procedimento',
+                                      status: status === 'Pago' ? 'Pago' : 'Pendente',
+                                      valor: val
+                                    }]);
+                                  if (txErr) throw txErr;
+
+                                  // Atualizar estados locais para reatividade instantânea
+                                  setPatientFinancials(prev => ({
+                                    ...prev,
+                                    [selectedPatient.id]: updatedFinancials
+                                  }));
+                                  const newTx: Cobranca = {
+                                    id: Math.random().toString(),
+                                    descricao: `${proc} - ${selectedPatient.nome}`,
+                                    data: new Date().toLocaleDateString('pt-BR'),
+                                    categoria: 'Procedimento',
                                     status: status === 'Pago' ? 'Pago' : 'Pendente',
                                     valor: val
-                                  }]);
-                                if (txErr) throw txErr;
+                                  };
+                                  setTransactions(prev => [newTx, ...prev]);
 
-                                // Atualizar estados locais para reatividade instantânea
-                                setPatientFinancials(prev => ({
-                                  ...prev,
-                                  [selectedPatient.id]: updatedFinancials
-                                }));
-                                const newTx: Cobranca = {
-                                  id: Math.random().toString(),
-                                  descricao: `${proc} - ${selectedPatient.nome}`,
-                                  data: new Date().toLocaleDateString('pt-BR'),
-                                  categoria: 'Procedimento',
-                                  status: status === 'Pago' ? 'Pago' : 'Pendente',
-                                  valor: val
-                                };
-                                setTransactions(prev => [newTx, ...prev]);
-
-                                showAlert('Lançamento registrado e integrado ao prontuário de atendimento com sucesso!');
-                                ((document.getElementById('new_proc_name') as HTMLInputElement).value = '');
-                                ((document.getElementById('new_proc_val') as HTMLInputElement).value = '');
-                              } catch (err: any) {
-                                console.error('Error registering financial/transaction:', err);
-                                showAlert(`Erro ao salvar lançamentos: ${err.message || err}`);
-                              }
-                            }}
-                            className="w-full py-2.5 bg-primary text-white-pure rounded-xl text-center font-black cursor-pointer shadow hover:opacity-90 transition-opacity"
-                          >
-                            Registrar Recebimento
-                          </button>
+                                  showAlert('Lançamento registrado e integrado ao prontuário de atendimento com sucesso!');
+                                  ((document.getElementById('new_proc_name') as HTMLInputElement).value = '');
+                                  ((document.getElementById('new_proc_val') as HTMLInputElement).value = '');
+                                } catch (err: any) {
+                                  console.error('Error registering financial/transaction:', err);
+                                  showAlert(`Erro ao salvar lançamentos: ${err.message || err}`);
+                                }
+                              }}
+                              className="w-full py-2.5 bg-primary text-white-pure rounded-xl text-center font-black cursor-pointer shadow hover:opacity-90 transition-opacity"
+                            >
+                              Registrar Recebimento
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {/* Interactive Studiol Document Manager Sub-Tab */}
-                
+                  {/* Interactive Studiol Document Manager Sub-Tab */}
+
                   {activePatientSubTab === 'retorno' && (
                     <div className="p-6">
                       <div className="flex justify-between items-center mb-6">
@@ -4462,8 +4469,8 @@ export default function SystemPage() {
                         </div>
                         <div className="flex flex-col gap-1">
                           <label className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Horário do Retorno</label>
-                          <input 
-                            type="time" 
+                          <input
+                            type="time"
                             value={retornoTime}
                             onChange={(e) => setRetornoTime(e.target.value)}
                             className="h-[36px] bg-surface-container rounded-lg border border-outline-variant px-3 text-[14px] text-on-surface outline-none focus:border-primary transition-colors w-[120px]"
@@ -4478,7 +4485,7 @@ export default function SystemPage() {
                           if (d.getDay() === 6) d.setDate(d.getDate() + 2);
                           else if (d.getDay() === 0) d.setDate(d.getDate() + 1);
                           const formatted = d.toLocaleDateString('pt-BR');
-                          
+
                           return (
                             <div key={days} className="bg-surface border border-outline-variant rounded-xl p-4 flex flex-col gap-3 hover:border-primary/30 transition-colors">
                               <div className="flex justify-between items-start">
@@ -4492,7 +4499,7 @@ export default function SystemPage() {
                               </div>
                               <div className="pt-3 border-t border-outline-variant/50 flex flex-col gap-2">
                                 <span className="text-[11px] font-medium text-on-surface-variant">Data Estimada: <strong className="text-on-surface">{formatted}</strong></span>
-                                <button 
+                                <button
                                   onClick={() => handleScheduleReturn(days)}
                                   className="w-full h-[32px] bg-primary text-on-primary rounded-lg text-[12px] font-bold hover:bg-primary/90 transition-colors cursor-pointer"
                                 >
@@ -4507,86 +4514,34 @@ export default function SystemPage() {
                   )}
 
                   {activePatientSubTab === 'documentos' && (
-                  <div className="space-y-6 animate-fade-in">
-                    <div className="bg-white-pure p-6 rounded-3xl border border-outline-variant/70 shadow-sm">
-                      <div className="flex justify-between items-center mb-6 flex-wrap gap-3">
-                        <div>
-                          <h4 className="font-manrope text-[15px] font-black text-on-surface">Gerenciador de Documentos Clínicos</h4>
-                          <p className="text-[11px] text-on-surface-variant mt-0.5">Termos de consentimento livre, contratos de serviço e anamnese certificada.</p>
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
-                          <label className="flex items-center gap-2 px-4 py-2 border border-primary text-primary rounded-xl font-bold font-manrope text-[11px] hover:bg-primary/5 cursor-pointer transition-colors">
-                            <span className="material-symbols-outlined text-[15px]">upload_file</span>
-                            Enviar Novo Arquivo (PDF)
-                            <input 
-                              type="file" 
-                              className="hidden" 
-                              accept=".pdf,.png,.jpg"
-                              onChange={async (e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  const newDoc: PatientDocument = {
-                                    id: 'doc_' + crypto.randomUUID(),
-                                    name: file.name,
-                                    type: file.name.toLowerCase().includes('contrato') ? 'Contrato' : 'Outro',
-                                    date: new Date().toLocaleDateString('pt-BR'),
-                                    size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-                                    signed: false
-                                  };
-                                  const updatedDocs = [...(patientDocuments[selectedPatient.id] || []), newDoc];
-                                  try {
-                                    const { error } = await supabase
-                                      .from('clientes')
-                                      .update({ documents: updatedDocs })
-                                      .eq('id', selectedPatient.id);
-                                    if (error) throw error;
-                                    setPatientDocuments(prev => ({
-                                      ...prev,
-                                      [selectedPatient.id]: updatedDocs
-                                    }));
-                                    showAlert(`Documento "${file.name}" carregado com sucesso na pasta de prontuários!`);
-                                  } catch (err: any) {
-                                    console.error('Error uploading document:', err);
-                                    showAlert(`Erro ao salvar documento: ${err.message}`);
-                                  }
-                                }
-                              }}
-                            />
-                          </label>
-                        </div>
-                      </div>
+                    <div className="space-y-6 animate-fade-in">
+                      <div className="bg-white-pure p-6 rounded-3xl border border-outline-variant/70 shadow-sm">
+                        <div className="flex justify-between items-center mb-6 flex-wrap gap-3">
+                          <div>
+                            <h4 className="font-manrope text-[15px] font-black text-on-surface">Gerenciador de Documentos Clínicos</h4>
+                            <p className="text-[11px] text-on-surface-variant mt-0.5">Termos de consentimento livre, contratos de serviço e anamnese certificada.</p>
+                          </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {(patientDocuments[selectedPatient.id] || []).map((doc) => (
-                          <div key={doc.id} className="bg-[#fcfaf7] border border-outline-variant/60 rounded-2xl p-5 hover:border-primary/40 hover:shadow-sm transition-all flex flex-col justify-between space-y-4">
-                            <div>
-                              <div className="flex justify-between items-start mb-3">
-                                <span className="p-2.5 bg-[#f0e8df] text-primary rounded-xl">
-                                  <span className="material-symbols-outlined text-[20px]">picture_as_pdf</span>
-                                </span>
-                                <span className={`px-2 py-0.5 rounded-full text-[8px] font-extrabold uppercase ${
-                                  doc.signed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
-                                 }`}>
-                                  {doc.signed ? 'Assinado' : 'Pendente'}
-                                </span>
-                              </div>
-
-                              <p className="font-manrope text-[12px] font-bold text-on-surface line-clamp-2" title={doc.name}>
-                                {doc.name}
-                              </p>
-                              
-                              <div className="flex gap-4 text-[10px] text-outline mt-2 font-semibold">
-                                <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[12px]">calendar_today</span> {doc.date}</span>
-                                <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[12px]">database</span> {doc.size}</span>
-                              </div>
-                            </div>
-
-                            <div className="pt-3 border-t border-outline-variant/50 flex gap-2 justify-end">
-                              <button 
-                                onClick={async () => {
-                                  if (window.confirm(`Tem certeza que deseja apagar o documento "${doc.name}"? Esta ação não pode ser desfeita.`)) {
-                                    const updatedDocs = (patientDocuments[selectedPatient.id] || []).filter(item => item.id !== doc.id);
+                          <div className="flex items-center gap-2">
+                            <label className="flex items-center gap-2 px-4 py-2 border border-primary text-primary rounded-xl font-bold font-manrope text-[11px] hover:bg-primary/5 cursor-pointer transition-colors">
+                              <span className="material-symbols-outlined text-[15px]">upload_file</span>
+                              Enviar Novo Arquivo (PDF)
+                              <input
+                                type="file"
+                                className="hidden"
+                                accept=".pdf,.png,.jpg"
+                                onChange={async (e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) {
+                                    const newDoc: PatientDocument = {
+                                      id: 'doc_' + crypto.randomUUID(),
+                                      name: file.name,
+                                      type: file.name.toLowerCase().includes('contrato') ? 'Contrato' : 'Outro',
+                                      date: new Date().toLocaleDateString('pt-BR'),
+                                      size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
+                                      signed: false
+                                    };
+                                    const updatedDocs = [...(patientDocuments[selectedPatient.id] || []), newDoc];
                                     try {
                                       const { error } = await supabase
                                         .from('clientes')
@@ -4597,68 +4552,119 @@ export default function SystemPage() {
                                         ...prev,
                                         [selectedPatient.id]: updatedDocs
                                       }));
-                                      showAlert('Documento removido com sucesso!');
+                                      showAlert(`Documento "${file.name}" carregado com sucesso na pasta de prontuários!`);
                                     } catch (err: any) {
-                                      console.error('Error deleting document:', err);
-                                      showAlert(`Erro ao remover documento: ${err.message}`);
+                                      console.error('Error uploading document:', err);
+                                      showAlert(`Erro ao salvar documento: ${err.message}`);
                                     }
                                   }
                                 }}
-                                title="Apagar Documento"
-                                className="px-2.5 py-1.5 text-[12px] bg-white-pure hover:bg-error/10 border border-outline/30 text-error rounded-lg font-black material-symbols-outlined transition-colors"
-                              >
-                                delete
-                              </button>
-                              
-                              <button 
-                                onClick={() => {
-                                  setViewingDocument(doc);
-                                }}
-                                className="px-2.5 py-1.5 text-[10px] bg-white-pure hover:bg-surface border border-outline text-on-surface rounded-lg font-black"
-                              >
-                                Visualizar
-                              </button>
-                              
-                              {!doc.signed && (
-                                <button 
+                              />
+                            </label>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {(patientDocuments[selectedPatient.id] || []).map((doc) => (
+                            <div key={doc.id} className="bg-[#fcfaf7] border border-outline-variant/60 rounded-2xl p-5 hover:border-primary/40 hover:shadow-sm transition-all flex flex-col justify-between space-y-4">
+                              <div>
+                                <div className="flex justify-between items-start mb-3">
+                                  <span className="p-2.5 bg-[#f0e8df] text-primary rounded-xl">
+                                    <span className="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                                  </span>
+                                  <span className={`px-2 py-0.5 rounded-full text-[8px] font-extrabold uppercase ${doc.signed ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                                    }`}>
+                                    {doc.signed ? 'Assinado' : 'Pendente'}
+                                  </span>
+                                </div>
+
+                                <p className="font-manrope text-[12px] font-bold text-on-surface line-clamp-2" title={doc.name}>
+                                  {doc.name}
+                                </p>
+
+                                <div className="flex gap-4 text-[10px] text-outline mt-2 font-semibold">
+                                  <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[12px]">calendar_today</span> {doc.date}</span>
+                                  <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[12px]">database</span> {doc.size}</span>
+                                </div>
+                              </div>
+
+                              <div className="pt-3 border-t border-outline-variant/50 flex gap-2 justify-end">
+                                <button
                                   onClick={async () => {
-                                    const updatedDocs = (patientDocuments[selectedPatient.id] || []).map(item => 
-                                      item.id === doc.id ? { ...item, signed: true } : item
-                                    );
-                                    try {
-                                      const { error } = await supabase
-                                        .from('clientes')
-                                        .update({ documents: updatedDocs })
-                                        .eq('id', selectedPatient.id);
-                                      if (error) throw error;
-                                      setPatientDocuments(prev => ({
-                                        ...prev,
-                                        [selectedPatient.id]: updatedDocs
-                                      }));
-                                      showAlert(`Sucesso! O documento foi assinado por ${selectedPatient.nome} via iPad/tablet integrado com certificado ICP-Brasil e carimbo de data/hora válido!`);
-                                    } catch (err: any) {
-                                      console.error('Error signing document:', err);
-                                      showAlert(`Erro ao assinar documento: ${err.message}`);
+                                    if (window.confirm(`Tem certeza que deseja apagar o documento "${doc.name}"? Esta ação não pode ser desfeita.`)) {
+                                      const updatedDocs = (patientDocuments[selectedPatient.id] || []).filter(item => item.id !== doc.id);
+                                      try {
+                                        const { error } = await supabase
+                                          .from('clientes')
+                                          .update({ documents: updatedDocs })
+                                          .eq('id', selectedPatient.id);
+                                        if (error) throw error;
+                                        setPatientDocuments(prev => ({
+                                          ...prev,
+                                          [selectedPatient.id]: updatedDocs
+                                        }));
+                                        showAlert('Documento removido com sucesso!');
+                                      } catch (err: any) {
+                                        console.error('Error deleting document:', err);
+                                        showAlert(`Erro ao remover documento: ${err.message}`);
+                                      }
                                     }
                                   }}
-                                  className="px-2.5 py-1.5 text-[10px] bg-primary text-white-pure rounded-lg hover:opacity-90 font-black transition-opacity"
+                                  title="Apagar Documento"
+                                  className="px-2.5 py-1.5 text-[12px] bg-white-pure hover:bg-error/10 border border-outline/30 text-error rounded-lg font-black material-symbols-outlined transition-colors"
                                 >
-                                  Assinar (ICP)
+                                  delete
                                 </button>
-                              )}
+
+                                <button
+                                  onClick={() => {
+                                    setViewingDocument(doc);
+                                  }}
+                                  className="px-2.5 py-1.5 text-[10px] bg-white-pure hover:bg-surface border border-outline text-on-surface rounded-lg font-black"
+                                >
+                                  Visualizar
+                                </button>
+
+                                {!doc.signed && (
+                                  <button
+                                    onClick={async () => {
+                                      const updatedDocs = (patientDocuments[selectedPatient.id] || []).map(item =>
+                                        item.id === doc.id ? { ...item, signed: true } : item
+                                      );
+                                      try {
+                                        const { error } = await supabase
+                                          .from('clientes')
+                                          .update({ documents: updatedDocs })
+                                          .eq('id', selectedPatient.id);
+                                        if (error) throw error;
+                                        setPatientDocuments(prev => ({
+                                          ...prev,
+                                          [selectedPatient.id]: updatedDocs
+                                        }));
+                                        showAlert(`Sucesso! O documento foi assinado por ${selectedPatient.nome} via iPad/tablet integrado com certificado ICP-Brasil e carimbo de data/hora válido!`);
+                                      } catch (err: any) {
+                                        console.error('Error signing document:', err);
+                                        showAlert(`Erro ao assinar documento: ${err.message}`);
+                                      }
+                                    }}
+                                    className="px-2.5 py-1.5 text-[10px] bg-primary text-white-pure rounded-lg hover:opacity-90 font-black transition-opacity"
+                                  >
+                                    Assinar (ICP)
+                                  </button>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                        ))}
-                        {(patientDocuments[selectedPatient.id] || []).length === 0 && (
-                          <div className="col-span-12 text-center py-10 text-outline text-[11px] font-medium space-y-2">
-                            <span className="material-symbols-outlined text-4xl opacity-35">folder_open</span>
-                            <p>Nenhum documento anexado ao prontuário.</p>
-                          </div>
-                        )}
+                          ))}
+                          {(patientDocuments[selectedPatient.id] || []).length === 0 && (
+                            <div className="col-span-12 text-center py-10 text-outline text-[11px] font-medium space-y-2">
+                              <span className="material-symbols-outlined text-4xl opacity-35">folder_open</span>
+                              <p>Nenhum documento anexado ao prontuário.</p>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
+                  )}
 
                   {activePatientSubTab === 'planos' && (
                     <div className="animate-fade-in">
@@ -4676,7 +4682,7 @@ export default function SystemPage() {
                     </div>
                   )}
 
-              </div>
+                </div>
               ) : (
                 <div className="flex flex-col items-center justify-center h-full text-on-surface-variant/60 font-manrope space-y-4 pt-20">
                   <span className="material-symbols-outlined text-[64px] opacity-50">person_off</span>
@@ -4690,13 +4696,13 @@ export default function SystemPage() {
         {/* 6. Financeiro Module (Image 1 Layout) */}
         {currentTab === 'financeiro' && (
           <section className="flex-1 overflow-y-auto px-4 py-6 lg:p-8 bg-surface">
-            
+
             {/* Bento cards metric panel (Image 1) */}
-            
+
             {/* Mobile Period Selector (dropdown) */}
             <div className="lg:hidden px-4 mb-4 select-none">
               <div className="relative">
-                <select 
+                <select
                   value={`${agendaNavDate.getMonth() + 1}/${agendaNavDate.getFullYear()}`}
                   onChange={(e) => {
                     const [m, y] = e.target.value.split('/').map(Number);
@@ -4758,7 +4764,7 @@ export default function SystemPage() {
               </div>
             </div>
             <div className="financeiro-grid hidden lg:grid grid-cols-3 gap-3 mb-4">
-              
+
               {/* Receita Esperada */}
               <div className="bg-surface-container-lowest border border-outline-variant/40 rounded-[10px] p-[14px] px-4 flex flex-col gap-1">
                 <span className="text-[12px] text-on-surface-variant font-medium">Receita Esperada</span>
@@ -4786,7 +4792,8 @@ export default function SystemPage() {
             </div>
 
             {/* Charts: Pizza (Receita por Categoria) + Barras (Movimentação Diária) */}
-            <style dangerouslySetInnerHTML={{ __html: `
+            <style dangerouslySetInnerHTML={{
+              __html: `
               @keyframes pizza-draw { from { stroke-dasharray: 0 100; } }
               @keyframes bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
               .pizza-slice { transition: stroke-width 0.2s ease, opacity 0.2s ease; transform-origin: 18px 18px; cursor: pointer; }
@@ -4805,7 +4812,7 @@ export default function SystemPage() {
               }
             `}} />
             <div className="financeiro-grid grid grid-cols-1 lg:grid-cols-2 gap-3 mb-8">
-              
+
               {/* Pizza: Receita por Categoria */}
               <div className="bg-white-pure rounded-3xl border border-outline-variant/40 p-7">
                 <h3 className="text-[15px] font-semibold text-on-surface mb-6">Receita por Categoria</h3>
@@ -4956,8 +4963,8 @@ export default function SystemPage() {
                           {isHovered && (d.receita > 0 || d.despesa > 0) && (
                             <div className="absolute -top-12 left-1/2 -translate-x-1/2 bg-[#3d2a1a] text-white-pure text-[11px] font-medium px-2.5 py-1.5 rounded-lg shadow-lg whitespace-nowrap z-10 pointer-events-none">
                               <div className="font-bold mb-0.5">Dia {d.day}</div>
-                              {d.receita > 0 && <div style={{color: '#7fb86a'}}>+ R$ {d.receita.toFixed(0)}</div>}
-                              {d.despesa > 0 && <div style={{color: '#e8a08a'}}>- R$ {d.despesa.toFixed(0)}</div>}
+                              {d.receita > 0 && <div style={{ color: '#7fb86a' }}>+ R$ {d.receita.toFixed(0)}</div>}
+                              {d.despesa > 0 && <div style={{ color: '#e8a08a' }}>- R$ {d.despesa.toFixed(0)}</div>}
                             </div>
                           )}
                         </div>
@@ -5101,10 +5108,10 @@ export default function SystemPage() {
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          <span className="font-manrope text-[11px] font-bold text-tertiary flex items-center gap-1.5"><span className="material-symbols-outlined text-[16px]" style={{fontVariationSettings: "'FILL' 1"}}>check_circle</span>{tr.status}</span>
+                          <span className="font-manrope text-[11px] font-bold text-tertiary flex items-center gap-1.5"><span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>{tr.status}</span>
                         </td>
                         <td className={`px-6 py-4 text-right font-bold text-[13px] ${tr.valor < 0 ? 'text-error' : 'text-on-surface'}`}>
-                          {tr.valor < 0 ? `- R$ ${Math.abs(tr.valor).toLocaleString('pt-BR', {minimumFractionDigits: 2})}` : `R$ ${tr.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`}
+                          {tr.valor < 0 ? `- R$ ${Math.abs(tr.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : `R$ ${tr.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
                         </td>
                         <td className="px-6 py-4 text-center">
                           <button onClick={() => {
@@ -5143,7 +5150,7 @@ export default function SystemPage() {
                     Gerencie os serviços oferecidos, valores e durações estimadas para o sistema de agendamento.
                   </p>
                 </div>
-                <button 
+                <button
                   onClick={() => { setEditingService(null); setIsServiceModalOpen(true); }}
                   className="bg-primary text-on-primary px-6 py-3 rounded-xl font-manrope font-bold text-[14px] flex items-center gap-2 hover:opacity-90 transition-all shadow-md"
                 >
@@ -5156,7 +5163,7 @@ export default function SystemPage() {
               <div className="flex flex-col sm:flex-row gap-4 bg-white-pure p-4 rounded-2xl border border-outline-variant shadow-sm mb-4 mt-2">
                 <div className="flex-1 relative">
                   <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-                  <input 
+                  <input
                     type="text"
                     value={listSearchQuery}
                     onChange={(e) => setListSearchQuery(e.target.value)}
@@ -5165,7 +5172,7 @@ export default function SystemPage() {
                   />
                 </div>
                 <div className="sm:w-64">
-                  <select 
+                  <select
                     value={listSortOrder}
                     onChange={(e) => setListSortOrder(e.target.value as 'asc' | 'desc')}
                     className="w-full p-2.5 bg-surface rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-1 focus:ring-primary/40 text-[13px] font-medium"
@@ -5191,19 +5198,19 @@ export default function SystemPage() {
                     <tbody>
                       {services
                         .filter(s => s.nome.toLowerCase().includes(listSearchQuery.toLowerCase()) || s.categoria.toLowerCase().includes(listSearchQuery.toLowerCase()))
-                        .sort((a,b) => listSortOrder === 'asc' ? a.nome.localeCompare(b.nome) : b.nome.localeCompare(a.nome))
+                        .sort((a, b) => listSortOrder === 'asc' ? a.nome.localeCompare(b.nome) : b.nome.localeCompare(a.nome))
                         .map(s => (
-                        <tr key={s.id} className="border-b border-outline-variant/30 hover:bg-[#fcfaf7]">
-                          <td className="px-4 py-4 font-bold text-on-surface">{s.nome}</td>
-                          <td className="px-4 py-4"><span className="bg-surface-container px-2.5 py-1 rounded-md text-[10px] font-bold">{s.categoria}</span></td>
-                          <td className="px-4 py-4 text-on-surface-variant">{s.duracao}</td>
-                          <td className="px-4 py-4 font-bold text-primary">R$ {s.preco.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
-                          <td className="px-4 py-4 text-center">
-                            <button onClick={() => { setEditingService(s); setIsServiceModalOpen(true); }} className="p-1.5 text-on-surface-variant hover:text-primary transition-colors text-[16px] material-symbols-outlined">edit</button>
-                            <button onClick={() => { showConfirm(`Remover o serviço ${s.nome}?`, async () => { try { const { error } = await supabase.from('servicos').delete().eq('id', s.id); if (error) throw error; setServices(prev => prev.filter(service => service.id !== s.id)); } catch (err: any) { console.error('Error deleting service:', err); showAlert(`Erro ao remover serviço: ${err.message}`); } }) }} className="p-1.5 text-on-surface-variant hover:text-error transition-colors text-[16px] material-symbols-outlined">delete</button>
-                          </td>
-                        </tr>
-                      ))}
+                          <tr key={s.id} className="border-b border-outline-variant/30 hover:bg-[#fcfaf7]">
+                            <td className="px-4 py-4 font-bold text-on-surface">{s.nome}</td>
+                            <td className="px-4 py-4"><span className="bg-surface-container px-2.5 py-1 rounded-md text-[10px] font-bold">{s.categoria}</span></td>
+                            <td className="px-4 py-4 text-on-surface-variant">{s.duracao}</td>
+                            <td className="px-4 py-4 font-bold text-primary">R$ {s.preco.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                            <td className="px-4 py-4 text-center">
+                              <button onClick={() => { setEditingService(s); setIsServiceModalOpen(true); }} className="p-1.5 text-on-surface-variant hover:text-primary transition-colors text-[16px] material-symbols-outlined">edit</button>
+                              <button onClick={() => { showConfirm(`Remover o serviço ${s.nome}?`, async () => { try { const { error } = await supabase.from('servicos').delete().eq('id', s.id); if (error) throw error; setServices(prev => prev.filter(service => service.id !== s.id)); } catch (err: any) { console.error('Error deleting service:', err); showAlert(`Erro ao remover serviço: ${err.message}`); } }) }} className="p-1.5 text-on-surface-variant hover:text-error transition-colors text-[16px] material-symbols-outlined">delete</button>
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
                 </div>
@@ -5223,7 +5230,7 @@ export default function SystemPage() {
                     Acompanhe as quantidades de materiais. Alertas são disparados no painel quando algo ficar abaixo do mínimo.
                   </p>
                 </div>
-                <button 
+                <button
                   onClick={() => { setEditingInventory(null); setIsInventoryModalOpen(true); }}
                   className="bg-primary text-on-primary px-6 py-3 rounded-xl font-manrope font-bold text-[14px] flex items-center gap-2 hover:opacity-90 transition-all shadow-md"
                 >
@@ -5236,7 +5243,7 @@ export default function SystemPage() {
               <div className="flex flex-col sm:flex-row gap-4 bg-white-pure p-4 rounded-2xl border border-outline-variant shadow-sm mb-4 mt-2">
                 <div className="flex-1 relative">
                   <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-                  <input 
+                  <input
                     type="text"
                     value={listSearchQuery}
                     onChange={(e) => setListSearchQuery(e.target.value)}
@@ -5245,7 +5252,7 @@ export default function SystemPage() {
                   />
                 </div>
                 <div className="sm:w-64">
-                  <select 
+                  <select
                     value={listSortOrder}
                     onChange={(e) => setListSortOrder(e.target.value as 'asc' | 'desc')}
                     className="w-full p-2.5 bg-surface rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-1 focus:ring-primary/40 text-[13px] font-medium"
@@ -5273,45 +5280,47 @@ export default function SystemPage() {
                     <tbody>
                       {inventory
                         .filter(i => i.name.toLowerCase().includes(listSearchQuery.toLowerCase()))
-                        .sort((a,b) => listSortOrder === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name))
+                        .sort((a, b) => listSortOrder === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name))
                         .map(i => {
-                        const isLow = i.quantity <= i.minQuantity;
-                        return (
-                          <tr key={i.id} className={`border-b border-outline-variant/30 hover:bg-[#fcfaf7] ${isLow ? 'bg-error/5' : ''}`}>
-                            <td className="px-4 py-4 font-bold text-on-surface">{i.name}</td>
-                            <td className="px-4 py-4 text-center text-on-surface-variant text-[12px]">{i.type || 'Industrializado'}</td>
-                            <td className="px-4 py-4 text-center font-bold text-primary">{i.salePrice ? `R$ ${i.salePrice.toFixed(2)}` : '-'}</td>
-                            <td className="px-4 py-4 text-center text-[12px]">
-                              {i.salePrice && i.costPrice ? (
-                                <span className="text-emerald-600 font-bold">
-                                  R$ {(i.salePrice - i.costPrice).toFixed(2)} <span className="text-[10px] opacity-70">({Math.round(((i.salePrice - i.costPrice)/i.salePrice)*100)}%)</span>
-                                </span>
-                              ) : '-'}
-                            </td>
-                            <td className="px-4 py-4 text-center"><span className="font-bold text-[14px]">{i.quantity}</span> <span className="text-on-surface-variant text-[11px]">{i.unit}</span></td>
-                            <td className="px-4 py-4 text-center">
-                              {isLow ? (
-                                <span className="bg-error/10 text-error px-2.5 py-1 rounded-md text-[10px] font-bold">Crítico</span>
-                              ) : (
-                                <span className="bg-tertiary/10 text-tertiary px-2.5 py-1 rounded-md text-[10px] font-bold">Adequado</span>
-                              )}
-                            </td>
-                            <td className="px-4 py-4 text-center">
-                              <button onClick={() => { setEditingInventory(i); setIsInventoryModalOpen(true); }} className="p-1.5 text-on-surface-variant hover:text-primary transition-colors text-[16px] material-symbols-outlined">edit</button>
-                              <button onClick={() => { showConfirm(`Remover o material ${i.name}?`, async () => {
-                                try {
-                                  const { error } = await supabase.from('inventory').delete().eq('id', i.id);
-                                  if (error) throw error;
-                                  setInventory(prev => prev.filter(item => item.id !== i.id));
-                                } catch (err: any) {
-                                  console.error('Error deleting inventory item:', err);
-                                  showAlert(`Erro ao remover material: ${err.message}`);
-                                }
-                              }) }} className="p-1.5 text-on-surface-variant hover:text-error transition-colors text-[16px] material-symbols-outlined">delete</button>
-                            </td>
-                          </tr>
-                        );
-                      })}
+                          const isLow = i.quantity <= i.minQuantity;
+                          return (
+                            <tr key={i.id} className={`border-b border-outline-variant/30 hover:bg-[#fcfaf7] ${isLow ? 'bg-error/5' : ''}`}>
+                              <td className="px-4 py-4 font-bold text-on-surface">{i.name}</td>
+                              <td className="px-4 py-4 text-center text-on-surface-variant text-[12px]">{i.type || 'Industrializado'}</td>
+                              <td className="px-4 py-4 text-center font-bold text-primary">{i.salePrice ? `R$ ${i.salePrice.toFixed(2)}` : '-'}</td>
+                              <td className="px-4 py-4 text-center text-[12px]">
+                                {i.salePrice && i.costPrice ? (
+                                  <span className="text-emerald-600 font-bold">
+                                    R$ {(i.salePrice - i.costPrice).toFixed(2)} <span className="text-[10px] opacity-70">({Math.round(((i.salePrice - i.costPrice) / i.salePrice) * 100)}%)</span>
+                                  </span>
+                                ) : '-'}
+                              </td>
+                              <td className="px-4 py-4 text-center"><span className="font-bold text-[14px]">{i.quantity}</span> <span className="text-on-surface-variant text-[11px]">{i.unit}</span></td>
+                              <td className="px-4 py-4 text-center">
+                                {isLow ? (
+                                  <span className="bg-error/10 text-error px-2.5 py-1 rounded-md text-[10px] font-bold">Crítico</span>
+                                ) : (
+                                  <span className="bg-tertiary/10 text-tertiary px-2.5 py-1 rounded-md text-[10px] font-bold">Adequado</span>
+                                )}
+                              </td>
+                              <td className="px-4 py-4 text-center">
+                                <button onClick={() => { setEditingInventory(i); setIsInventoryModalOpen(true); }} className="p-1.5 text-on-surface-variant hover:text-primary transition-colors text-[16px] material-symbols-outlined">edit</button>
+                                <button onClick={() => {
+                                  showConfirm(`Remover o material ${i.name}?`, async () => {
+                                    try {
+                                      const { error } = await supabase.from('inventory').delete().eq('id', i.id);
+                                      if (error) throw error;
+                                      setInventory(prev => prev.filter(item => item.id !== i.id));
+                                    } catch (err: any) {
+                                      console.error('Error deleting inventory item:', err);
+                                      showAlert(`Erro ao remover material: ${err.message}`);
+                                    }
+                                  })
+                                }} className="p-1.5 text-on-surface-variant hover:text-error transition-colors text-[16px] material-symbols-outlined">delete</button>
+                              </td>
+                            </tr>
+                          );
+                        })}
                     </tbody>
                   </table>
                 </div>
@@ -5321,8 +5330,8 @@ export default function SystemPage() {
         )}
 
         {/* 6. Cadastro e Gestão de Clientes (CRUD) */}
-                {currentTab === 'venda-skincare' && (
-          <VendaSkincareModule 
+        {currentTab === 'venda-skincare' && (
+          <VendaSkincareModule
             patients={patients}
             inventory={inventory}
             setInventory={setInventory}
@@ -5353,7 +5362,7 @@ export default function SystemPage() {
         {currentTab === 'cadastro-cliente' && (
           <section className="flex-1 overflow-y-auto custom-scrollbar bg-[#f7f3f0] p-6 md:p-8 relative animate-fade-in">
             <div className="max-w-7xl mx-auto space-y-8">
-              
+
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
                 <div>
                   <h2 className="font-manrope text-headline-lg text-primary font-bold text-[32px] md:text-[40px] leading-tight">Cadastro de Clientes</h2>
@@ -5361,8 +5370,8 @@ export default function SystemPage() {
                     Gerencie a base de clientes da studio. Adicione, edite ou inative cadastros facilmente.
                   </p>
                 </div>
-                
-                <button 
+
+                <button
                   id="btn-novo-cliente"
                   onClick={() => { setEditingPatientId(null); setIsPatientModalOpen(true); }}
                   className="bg-primary text-on-primary px-6 py-3 rounded-xl font-manrope font-bold text-[14px] flex items-center gap-2 hover:opacity-90 transition-all shadow-md"
@@ -5376,7 +5385,7 @@ export default function SystemPage() {
               <div className="flex flex-col sm:flex-row gap-4 bg-white-pure p-4 rounded-2xl border border-outline-variant shadow-sm mb-4 mt-2">
                 <div className="flex-1 relative">
                   <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-                  <input 
+                  <input
                     type="text"
                     value={listSearchQuery}
                     onChange={(e) => setListSearchQuery(e.target.value)}
@@ -5385,7 +5394,7 @@ export default function SystemPage() {
                   />
                 </div>
                 <div className="sm:w-64">
-                  <select 
+                  <select
                     value={listSortOrder}
                     onChange={(e) => setListSortOrder(e.target.value as 'asc' | 'desc')}
                     className="w-full p-2.5 bg-surface rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-1 focus:ring-primary/40 text-[13px] font-medium"
@@ -5412,87 +5421,87 @@ export default function SystemPage() {
                     <tbody>
                       {patients
                         .filter(p => p.nome.toLowerCase().includes(listSearchQuery.toLowerCase()) || p.status.toLowerCase().includes(listSearchQuery.toLowerCase()))
-                        .sort((a,b) => listSortOrder === 'asc' ? a.nome.localeCompare(b.nome) : b.nome.localeCompare(a.nome))
+                        .sort((a, b) => listSortOrder === 'asc' ? a.nome.localeCompare(b.nome) : b.nome.localeCompare(a.nome))
                         .map(p => (
-                        <tr key={p.id} className="border-b border-outline-variant/30 hover:bg-[#fcfaf7]">
-                          <td className="px-4 py-4">
-                            <div className="flex items-center gap-3">
-                              {p.avatar && !p.avatar.includes('dicebear') ? (
-                                <Image width={500} height={500} unoptimized src={p.avatar} alt="avatar" className="w-10 h-10 rounded-full border border-primary/20 object-cover shrink-0" sizes="(max-width: 768px) 100vw, 500px" />
-                              ) : (
-                                <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center border border-primary/20 text-on-surface-variant font-bold shrink-0">
-                                  {p.nome.charAt(0).toUpperCase()}
+                          <tr key={p.id} className="border-b border-outline-variant/30 hover:bg-[#fcfaf7]">
+                            <td className="px-4 py-4">
+                              <div className="flex items-center gap-3">
+                                {p.avatar && !p.avatar.includes('dicebear') ? (
+                                  <Image width={500} height={500} unoptimized src={p.avatar} alt="avatar" className="w-10 h-10 rounded-full border border-primary/20 object-cover shrink-0" sizes="(max-width: 768px) 100vw, 500px" />
+                                ) : (
+                                  <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center border border-primary/20 text-on-surface-variant font-bold shrink-0">
+                                    {p.nome.charAt(0).toUpperCase()}
+                                  </div>
+                                )}
+                                <div className="flex flex-col">
+                                  <span className="font-extrabold text-on-surface text-[14px] font-manrope">
+                                    {p.pronome ? p.pronome + ' ' : ''}{p.nome}
+                                  </span>
+                                  <span className="text-[11px] text-on-surface-variant">{p.birthdate || 'Cadastrado Dez 2023'}</span>
                                 </div>
-                              )}
-                              <div className="flex flex-col">
-                                <span className="font-extrabold text-on-surface text-[14px] font-manrope">
-                                  {p.pronome ? p.pronome + ' ' : ''}{p.nome}
-                                </span>
-                                <span className="text-[11px] text-on-surface-variant">{p.birthdate || 'Cadastrado Dez 2023'}</span>
                               </div>
-                            </div>
-                          </td>
-                          <td className="px-4 py-4 text-center">
-                            {p.status !== 'Inativo' && p.status !== 'inactive' ? (
-                              <span className="bg-tertiary/10 text-tertiary px-2.5 py-1 rounded-md text-[10px] font-bold">Ativo</span>
-                            ) : (
-                              <span className="bg-outline-variant/20 text-on-surface-variant px-2.5 py-1 rounded-md text-[10px] font-bold">Inativo</span>
-                            )}
-                          </td>
-                          <td className="px-4 py-4 text-center">
-                            <span className="text-on-surface font-medium">{p.ultimaVisita}</span>
-                          </td>
-                          <td className="px-4 py-4">
-                            <span className="font-bold text-[#4c845b]">{p.ltv}</span>
-                          </td>
-                          <td className="px-4 py-4 text-center">
-                            <div className="flex items-center justify-center gap-1">
-                              <button 
-                                onClick={() => {
-                                  setSelectedPatientId(p.id);
-                                  setCurrentTab('clientes');
-                                }}
-                                className="p-1.5 text-primary hover:bg-primary/10 transition-colors text-[16px] material-symbols-outlined rounded-md"
-                                title="Acessar Prontuário de Atendimento Sistema"
-                              >
-                                open_in_new
-                              </button>
-                              <button 
-                                onClick={() => {
-                                  setEditingPatientId(p.id);
-                                  setIsPatientModalOpen(true);
-                                }}
-                                className="p-1.5 text-on-surface-variant hover:text-primary transition-colors text-[16px] material-symbols-outlined rounded-md"
-                                title="Editar Cadastro"
-                              >
-                                edit
-                              </button>
-                              <button 
-                                onClick={() => {
-                                  showConfirm(`Tem certeza de que deseja remover ${p.nome} do sistema? (Esta ação não pode ser desfeita)`, async () => {
-                                    try {
-                                      const { error } = await supabase.from('clientes').delete().eq('id', p.id);
-                                      if (error) throw error;
-                                      setPatients(prev => prev.filter(patient => patient.id !== p.id));
-                                      if (selectedPatientId === p.id) {
-                                        setSelectedPatientId('');
+                            </td>
+                            <td className="px-4 py-4 text-center">
+                              {p.status !== 'Inativo' && p.status !== 'inactive' ? (
+                                <span className="bg-tertiary/10 text-tertiary px-2.5 py-1 rounded-md text-[10px] font-bold">Ativo</span>
+                              ) : (
+                                <span className="bg-outline-variant/20 text-on-surface-variant px-2.5 py-1 rounded-md text-[10px] font-bold">Inativo</span>
+                              )}
+                            </td>
+                            <td className="px-4 py-4 text-center">
+                              <span className="text-on-surface font-medium">{p.ultimaVisita}</span>
+                            </td>
+                            <td className="px-4 py-4">
+                              <span className="font-bold text-[#4c845b]">{p.ltv}</span>
+                            </td>
+                            <td className="px-4 py-4 text-center">
+                              <div className="flex items-center justify-center gap-1">
+                                <button
+                                  onClick={() => {
+                                    setSelectedPatientId(p.id);
+                                    setCurrentTab('clientes');
+                                  }}
+                                  className="p-1.5 text-primary hover:bg-primary/10 transition-colors text-[16px] material-symbols-outlined rounded-md"
+                                  title="Acessar Prontuário de Atendimento Sistema"
+                                >
+                                  open_in_new
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setEditingPatientId(p.id);
+                                    setIsPatientModalOpen(true);
+                                  }}
+                                  className="p-1.5 text-on-surface-variant hover:text-primary transition-colors text-[16px] material-symbols-outlined rounded-md"
+                                  title="Editar Cadastro"
+                                >
+                                  edit
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    showConfirm(`Tem certeza de que deseja remover ${p.nome} do sistema? (Esta ação não pode ser desfeita)`, async () => {
+                                      try {
+                                        const { error } = await supabase.from('clientes').delete().eq('id', p.id);
+                                        if (error) throw error;
+                                        setPatients(prev => prev.filter(patient => patient.id !== p.id));
+                                        if (selectedPatientId === p.id) {
+                                          setSelectedPatientId('');
+                                        }
+                                        showAlert('Cliente excluído com sucesso.');
+                                      } catch (err: any) {
+                                        console.error('Error deleting patient:', err);
+                                        showAlert(`Erro ao excluir paciente: ${err.message}`);
                                       }
-                                      showAlert('Cliente excluído com sucesso.');
-                                    } catch (err: any) {
-                                      console.error('Error deleting patient:', err);
-                                      showAlert(`Erro ao excluir paciente: ${err.message}`);
-                                    }
-                                  });
-                                }}
-                                className="p-1.5 text-on-surface-variant hover:text-error transition-colors text-[16px] material-symbols-outlined rounded-md"
-                                title="Excluir Cliente"
-                              >
-                                delete
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                                    });
+                                  }}
+                                  className="p-1.5 text-on-surface-variant hover:text-error transition-colors text-[16px] material-symbols-outlined rounded-md"
+                                  title="Excluir Cliente"
+                                >
+                                  delete
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
                 </div>
@@ -5505,7 +5514,7 @@ export default function SystemPage() {
         {currentTab === 'usuarios' && currentUser?.role === 'admin' && (
           <section className="flex-1 overflow-y-auto custom-scrollbar bg-[#f7f3f0] p-6 md:p-8 relative animate-fade-in">
             <div className="max-w-7xl mx-auto space-y-8">
-              
+
               {/* Header metrics panel */}
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 border-b border-outline-variant/60 pb-6">
                 <div>
@@ -5586,9 +5595,8 @@ export default function SystemPage() {
                           </td>
                           <td className="px-6 py-4">
                             <p className="font-medium text-on-surface">{u.phone || '(11) 98921-3942'}</p>
-                            <span className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
-                              u.role === 'admin' ? 'bg-primary text-white-pure' : u.role === 'prestador' ? 'bg-[#7B2FBE] text-white-pure' : 'bg-surface-container-highest text-on-surface-variant'
-                            }`}>
+                            <span className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${u.role === 'admin' ? 'bg-primary text-white-pure' : u.role === 'prestador' ? 'bg-[#7B2FBE] text-white-pure' : 'bg-surface-container-highest text-on-surface-variant'
+                              }`}>
                               {u.role === 'admin' ? 'Administrador' : u.role === 'prestador' ? `Especialista (${u.specialty || 'Geral'})` : 'Assistente'}
                             </span>
                           </td>
@@ -5632,7 +5640,7 @@ export default function SystemPage() {
                             >
                               edit
                             </button>
-                            <button 
+                            <button
                               onClick={async () => {
                                 try {
                                   const newStatus = u.status === 'active' ? 'inactive' : 'active';
@@ -5652,7 +5660,7 @@ export default function SystemPage() {
                             >
                               power_settings_new
                             </button>
-                            <button 
+                            <button
                               onClick={async () => {
                                 const rateStr = prompt(`Defina a nova taxa de comissão para ${u.name} (apenas números):`, (u.commissionRate || 10).toString());
                                 if (rateStr !== null) {
@@ -5678,7 +5686,7 @@ export default function SystemPage() {
                             >
                               payments
                             </button>
-                            <button 
+                            <button
                               onClick={() => {
                                 showConfirm(`Tem certeza de que deseja remover ${u.name} do sistema?`, async () => {
                                   try {
@@ -5761,7 +5769,7 @@ export default function SystemPage() {
               <div className="flex flex-col sm:flex-row gap-4 bg-white-pure p-4 rounded-2xl border border-outline-variant shadow-sm mb-4 mt-2">
                 <div className="flex-1 relative">
                   <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-                  <input 
+                  <input
                     type="text"
                     value={listSearchQuery}
                     onChange={(e) => setListSearchQuery(e.target.value)}
@@ -5770,7 +5778,7 @@ export default function SystemPage() {
                   />
                 </div>
                 <div className="sm:w-64">
-                  <select 
+                  <select
                     value={listSortOrder}
                     onChange={(e) => setListSortOrder(e.target.value as 'asc' | 'desc')}
                     className="w-full p-2.5 bg-surface rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-1 focus:ring-primary/40 text-[13px] font-medium"
@@ -5795,24 +5803,24 @@ export default function SystemPage() {
                   <tbody className="divide-y divide-outline-variant">
                     {despesas
                       .filter(d => d.descricao.toLowerCase().includes(listSearchQuery.toLowerCase()))
-                      .sort((a,b) => listSortOrder === 'asc' ? a.descricao.localeCompare(b.descricao) : b.descricao.localeCompare(a.descricao))
+                      .sort((a, b) => listSortOrder === 'asc' ? a.descricao.localeCompare(b.descricao) : b.descricao.localeCompare(a.descricao))
                       .map(d => (
-                      <tr key={d.id} className="hover:bg-surface-container-lowest/50 transition-colors">
-                        <td className="px-6 py-4 font-medium text-primary">{d.descricao}</td>
-                        <td className="px-6 py-4 text-on-surface-variant">{new Date(d.data).toLocaleDateString('pt-BR')}</td>
-                        <td className="px-6 py-4 text-error font-bold">R$ {d.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-                        <td className="px-6 py-4">
-                           <span className={`inline-block px-2 py-1 rounded-md text-[10px] font-bold ${d.status === 'Pago' ? 'bg-[#ebf3fe] text-blue-800' : 'bg-[#fff9eb] text-amber-800'}`}>
-                             {d.status || 'Pendente'}
-                           </span>
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <button onClick={() => deleteDespesa(d.id)} className="text-on-surface-variant hover:text-error transition-colors p-1">
-                            <span className="material-symbols-outlined text-[18px]">delete</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                        <tr key={d.id} className="hover:bg-surface-container-lowest/50 transition-colors">
+                          <td className="px-6 py-4 font-medium text-primary">{d.descricao}</td>
+                          <td className="px-6 py-4 text-on-surface-variant">{new Date(d.data).toLocaleDateString('pt-BR')}</td>
+                          <td className="px-6 py-4 text-error font-bold">R$ {d.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                          <td className="px-6 py-4">
+                            <span className={`inline-block px-2 py-1 rounded-md text-[10px] font-bold ${d.status === 'Pago' ? 'bg-[#ebf3fe] text-blue-800' : 'bg-[#fff9eb] text-amber-800'}`}>
+                              {d.status || 'Pendente'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-right">
+                            <button onClick={() => deleteDespesa(d.id)} className="text-on-surface-variant hover:text-error transition-colors p-1">
+                              <span className="material-symbols-outlined text-[18px]">delete</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
                     {despesas.length === 0 && (
                       <tr>
                         <td colSpan={5} className="px-6 py-16 text-center text-on-surface-variant">
@@ -5842,7 +5850,7 @@ export default function SystemPage() {
               <div className="flex flex-col sm:flex-row gap-4 bg-white-pure p-4 rounded-2xl border border-outline-variant shadow-sm mb-4 mt-2">
                 <div className="flex-1 relative">
                   <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-                  <input 
+                  <input
                     type="text"
                     value={listSearchQuery}
                     onChange={(e) => setListSearchQuery(e.target.value)}
@@ -5851,7 +5859,7 @@ export default function SystemPage() {
                   />
                 </div>
                 <div className="sm:w-64">
-                  <select 
+                  <select
                     value={listSortOrder}
                     onChange={(e) => setListSortOrder(e.target.value as 'asc' | 'desc')}
                     className="w-full p-2.5 bg-surface rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-1 focus:ring-primary/40 text-[13px] font-medium"
@@ -5874,23 +5882,23 @@ export default function SystemPage() {
                   <tbody className="divide-y divide-outline-variant/40">
                     {appUsers
                       .filter(u => u.name.toLowerCase().includes(listSearchQuery.toLowerCase()) || (u.specialty || '').toLowerCase().includes(listSearchQuery.toLowerCase()))
-                      .sort((a,b) => listSortOrder === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name))
+                      .sort((a, b) => listSortOrder === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name))
                       .map(u => (
-                      <tr key={u.id}>
-                        <td className="px-6 py-4 flex items-center gap-3 font-bold text-on-surface">
-                          {u.avatar && !u.avatar.includes('dicebear') ? (
-                            <Image width={32} height={32} src={u.avatar} alt={u.name} className="h-8 w-8 rounded-full object-cover shrink-0" />
-                          ) : (
-                            <div className="h-8 w-8 rounded-full bg-surface-container flex items-center justify-center shrink-0 border border-outline-variant/40 text-on-surface-variant font-bold text-[10px]">
-                              {u.name.charAt(0).toUpperCase()}
-                            </div>
-                          )}
-                          {u.name}
-                        </td>
-                        <td className="px-6 py-4 text-on-surface-variant">{u.specialty || u.role}</td>
-                        <td className="px-6 py-4 font-bold text-primary">{u.commissionRate || 0}%</td>
-                      </tr>
-                    ))}
+                        <tr key={u.id}>
+                          <td className="px-6 py-4 flex items-center gap-3 font-bold text-on-surface">
+                            {u.avatar && !u.avatar.includes('dicebear') ? (
+                              <Image width={32} height={32} src={u.avatar} alt={u.name} className="h-8 w-8 rounded-full object-cover shrink-0" />
+                            ) : (
+                              <div className="h-8 w-8 rounded-full bg-surface-container flex items-center justify-center shrink-0 border border-outline-variant/40 text-on-surface-variant font-bold text-[10px]">
+                                {u.name.charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            {u.name}
+                          </td>
+                          <td className="px-6 py-4 text-on-surface-variant">{u.specialty || u.role}</td>
+                          <td className="px-6 py-4 font-bold text-primary">{u.commissionRate || 0}%</td>
+                        </tr>
+                      ))}
                   </tbody>
                 </table>
               </div>
@@ -5901,43 +5909,40 @@ export default function SystemPage() {
         {currentTab === 'relatorios-performance' && (
           <section className="flex-1 overflow-y-auto p-4 sm:p-8 bg-surface">
             <div className="max-w-4xl mx-auto space-y-6">
-              
+
               {/* Header with Title and Period Selector */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <h1 className="font-manrope text-[28px] font-extrabold text-primary tracking-tight">Relatórios & Performance</h1>
                   <p className="text-[12px] text-on-surface-variant font-medium mt-1">{perfRangeLabel}</p>
                 </div>
-                
+
                 {/* Period Selector Pills */}
                 <div className="flex bg-surface-container rounded-full p-1 border border-outline-variant/50 max-w-max self-start md:self-auto">
                   <button
                     onClick={() => setPerformancePeriod('mes_atual')}
-                    className={`px-4 py-1.5 rounded-full text-[12px] font-bold transition-all duration-300 ${
-                      performancePeriod === 'mes_atual'
+                    className={`px-4 py-1.5 rounded-full text-[12px] font-bold transition-all duration-300 ${performancePeriod === 'mes_atual'
                         ? 'bg-primary text-white-pure shadow-sm'
                         : 'text-on-surface-variant hover:text-primary'
-                    }`}
+                      }`}
                   >
                     Mês Atual
                   </button>
                   <button
                     onClick={() => setPerformancePeriod('30_dias')}
-                    className={`px-4 py-1.5 rounded-full text-[12px] font-bold transition-all duration-300 ${
-                      performancePeriod === '30_dias'
+                    className={`px-4 py-1.5 rounded-full text-[12px] font-bold transition-all duration-300 ${performancePeriod === '30_dias'
                         ? 'bg-primary text-white-pure shadow-sm'
                         : 'text-on-surface-variant hover:text-primary'
-                    }`}
+                      }`}
                   >
                     30 Dias
                   </button>
                   <button
                     onClick={() => setPerformancePeriod('7_dias')}
-                    className={`px-4 py-1.5 rounded-full text-[12px] font-bold transition-all duration-300 ${
-                      performancePeriod === '7_dias'
+                    className={`px-4 py-1.5 rounded-full text-[12px] font-bold transition-all duration-300 ${performancePeriod === '7_dias'
                         ? 'bg-primary text-white-pure shadow-sm'
                         : 'text-on-surface-variant hover:text-primary'
-                    }`}
+                      }`}
                   >
                     7 Dias
                   </button>
@@ -5948,33 +5953,30 @@ export default function SystemPage() {
               <div className="flex bg-white-pure p-1.5 rounded-2xl border border-outline-variant/60 gap-2">
                 <button
                   onClick={() => setReportsSubTab('barras')}
-                  className={`flex-1 py-3 text-[13px] font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 ${
-                    reportsSubTab === 'barras'
+                  className={`flex-1 py-3 text-[13px] font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 ${reportsSubTab === 'barras'
                       ? 'bg-primary/10 text-primary border border-primary/20'
                       : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary border border-transparent'
-                  }`}
+                    }`}
                 >
                   <span className="material-symbols-outlined text-[18px]">bar_chart</span>
                   Performance & Metas
                 </button>
                 <button
                   onClick={() => setReportsSubTab('pizza')}
-                  className={`flex-1 py-3 text-[13px] font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 ${
-                    reportsSubTab === 'pizza'
+                  className={`flex-1 py-3 text-[13px] font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 ${reportsSubTab === 'pizza'
                       ? 'bg-primary/10 text-primary border border-primary/20'
                       : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary border border-transparent'
-                  }`}
+                    }`}
                 >
                   <span className="material-symbols-outlined text-[18px]">pie_chart</span>
                   Top 5 Serviços
                 </button>
                 <button
                   onClick={() => setReportsSubTab('caixa')}
-                  className={`flex-1 py-3 text-[13px] font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 ${
-                    reportsSubTab === 'caixa'
+                  className={`flex-1 py-3 text-[13px] font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-2 ${reportsSubTab === 'caixa'
                       ? 'bg-primary/10 text-primary border border-primary/20'
                       : 'text-on-surface-variant hover:bg-surface-container-low hover:text-primary border border-transparent'
-                  }`}
+                    }`}
                 >
                   <span className="material-symbols-outlined text-[18px]">account_balance_wallet</span>
                   Fluxo de Caixa
@@ -5982,14 +5984,14 @@ export default function SystemPage() {
               </div>
 
               {/* Tab Content Panels */}
-              
+
               {/* SUBTAB: BARRAS (Performance & Metas) */}
               {reportsSubTab === 'barras' && (
                 <div className="space-y-6">
-                  
+
                   {/* Grid layout for Balanço and Esforço */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    
+
                     {/* Card: Balanço Financeiro */}
                     <div className="bg-white-pure rounded-3xl p-6 border border-outline-variant shadow-sm flex flex-col justify-between">
                       <div>
@@ -6004,7 +6006,7 @@ export default function SystemPage() {
                       <div className="flex items-end justify-center gap-8 h-40 my-6 bg-surface-container-lowest/50 rounded-2xl p-4 border border-outline-variant/30">
                         {/* Receita Bar */}
                         <div className="flex flex-col items-center gap-2 h-full justify-end w-12 group">
-                          <div 
+                          <div
                             style={{ height: `${Math.max(recHeight, 4)}%` }}
                             className="w-full bg-[#2ecc71] rounded-t-lg shadow-sm transition-all duration-500 hover:opacity-85 flex items-end justify-center relative"
                           >
@@ -6017,7 +6019,7 @@ export default function SystemPage() {
 
                         {/* Despesa Bar */}
                         <div className="flex flex-col items-center gap-2 h-full justify-end w-12 group">
-                          <div 
+                          <div
                             style={{ height: `${Math.max(expHeight, 4)}%` }}
                             className="w-full bg-error rounded-t-lg shadow-sm transition-all duration-500 hover:opacity-85 flex items-end justify-center relative"
                           >
@@ -6052,7 +6054,7 @@ export default function SystemPage() {
                     <div className="bg-white-pure rounded-3xl p-6 border border-outline-variant shadow-sm flex flex-col justify-between relative overflow-hidden">
                       {/* Golden highlight top bar */}
                       <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#c9a84c]/80" />
-                      
+
                       <div className="flex items-start justify-between gap-4">
                         <div>
                           <h3 className="font-manrope font-bold text-[16px] text-on-surface flex items-center gap-2">
@@ -6061,7 +6063,7 @@ export default function SystemPage() {
                           </h3>
                           <p className="text-[11px] text-on-surface-variant font-medium mt-1">Produtividade e dados de atendimento</p>
                         </div>
-                        
+
                         {/* Golden Share Button */}
                         <button
                           onClick={handleSharePerformance}
@@ -6077,7 +6079,7 @@ export default function SystemPage() {
                         {/* Item 1 */}
                         <div className="flex items-center gap-4 bg-[#c9a84c]/5 border border-[#c9a84c]/15 rounded-2xl p-3">
                           <div className="w-10 h-10 rounded-xl bg-[#c9a84c]/10 flex items-center justify-center text-[#c9a84c]">
-                            <span className="material-symbols-outlined text-[20px] font-bold" style={{fontVariationSettings: "'FILL' 1"}}>calendar_today</span>
+                            <span className="material-symbols-outlined text-[20px] font-bold" style={{ fontVariationSettings: "'FILL' 1" }}>calendar_today</span>
                           </div>
                           <div>
                             <p className="text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">Período de Análise</p>
@@ -6088,7 +6090,7 @@ export default function SystemPage() {
                         {/* Item 2 */}
                         <div className="flex items-center gap-4 bg-[#c9a84c]/5 border border-[#c9a84c]/15 rounded-2xl p-3">
                           <div className="w-10 h-10 rounded-xl bg-[#c9a84c]/10 flex items-center justify-center text-[#c9a84c]">
-                            <span className="material-symbols-outlined text-[20px] font-bold" style={{fontVariationSettings: "'FILL' 1"}}>work</span>
+                            <span className="material-symbols-outlined text-[20px] font-bold" style={{ fontVariationSettings: "'FILL' 1" }}>work</span>
                           </div>
                           <div>
                             <p className="text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">Total Atendimentos</p>
@@ -6099,11 +6101,22 @@ export default function SystemPage() {
                         {/* Item 3 */}
                         <div className="flex items-center gap-4 bg-[#c9a84c]/5 border border-[#c9a84c]/15 rounded-2xl p-3">
                           <div className="w-10 h-10 rounded-xl bg-[#c9a84c]/10 flex items-center justify-center text-[#c9a84c]">
-                            <span className="material-symbols-outlined text-[20px] font-bold" style={{fontVariationSettings: "'FILL' 1"}}>group</span>
+                            <span className="material-symbols-outlined text-[20px] font-bold" style={{ fontVariationSettings: "'FILL' 1" }}>group</span>
                           </div>
                           <div>
                             <p className="text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">Clientes Atendidos</p>
                             <p className="text-[15px] font-extrabold text-[#c9a84c]">{effortClients} Clientes Únicos</p>
+                          </div>
+                        </div>
+
+                        {/* Item 4 */}
+                        <div className="flex items-center gap-4 bg-rose-500/5 border border-rose-500/15 rounded-2xl p-3">
+                          <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-600">
+                            <span className="material-symbols-outlined text-[20px] font-bold" style={{ fontVariationSettings: "'FILL' 1" }}>event_busy</span>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-on-surface-variant font-bold uppercase tracking-wider">Cancelados no Período</p>
+                            <p className="text-[15px] font-extrabold text-rose-600">{effortCancelados} Agendamento{effortCancelados === 1 ? '' : 's'} Cancelado{effortCancelados === 1 ? '' : 's'}</p>
                           </div>
                         </div>
                       </div>
@@ -6144,17 +6157,16 @@ export default function SystemPage() {
                         const isNegative = val < 0;
                         const absVal = Math.abs(val);
                         const heightPercent = (absVal / maxMonthVal) * 100;
-                        
+
                         return (
                           <div key={idx} className="flex-1 min-w-[32px] flex flex-col items-center justify-end gap-2 group h-full">
                             <div className="w-full flex flex-col items-center justify-end h-[90%] relative">
                               <div
                                 style={{ height: `${Math.max(heightPercent, 2)}%` }}
-                                className={`w-full rounded-t-md transition-all duration-500 flex items-end justify-center relative ${
-                                  isNegative 
-                                    ? 'bg-error/30 hover:bg-error/50' 
+                                className={`w-full rounded-t-md transition-all duration-500 flex items-end justify-center relative ${isNegative
+                                    ? 'bg-error/30 hover:bg-error/50'
                                     : 'bg-primary/20 hover:bg-primary/45 border-b-2 border-primary'
-                                }`}
+                                  }`}
                               >
                                 <span className="absolute -top-7 text-[9px] font-bold text-primary bg-white-pure px-1 py-0.5 rounded border border-outline-variant opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 shadow">
                                   R$ {val.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
@@ -6169,7 +6181,7 @@ export default function SystemPage() {
 
                     {/* Monthly Performance Highlights */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-outline-variant/30 pt-6">
-                      
+
                       {/* Melhor Mês Card */}
                       <div className="bg-[#2ecc71]/5 border border-[#2ecc71]/25 rounded-2xl p-4 flex items-center justify-between">
                         <div>
@@ -6242,7 +6254,7 @@ export default function SystemPage() {
                   )}
 
                   <div className="flex flex-col md:flex-row items-center justify-around gap-8 py-4">
-                    
+
                     {/* Render Canvas Chart */}
                     <div className="relative flex-shrink-0">
                       <ServicePieChart data={top5Services} />
@@ -6258,7 +6270,7 @@ export default function SystemPage() {
                         const colors = ['#7B2FBE', '#c9a84c', '#2ecc71', '#3b82f6', '#765444'];
                         const color = colors[idx % colors.length];
                         const pct = totalTop5Revenue > 0 ? Math.round((srv.total / totalTop5Revenue) * 100) : 0;
-                        
+
                         return (
                           <div key={idx} className="flex items-center justify-between border-b border-outline-variant/20 pb-2.5 hover:bg-surface-container-lowest/50 px-2 rounded-lg transition-colors">
                             <div className="flex items-center gap-3">
@@ -6313,19 +6325,18 @@ export default function SystemPage() {
                             const result = day.receita - day.despesa;
                             const dVal = parseAnyDate(day.dateStr);
                             const formattedDate = `${String(dVal.getDate()).padStart(2, '0')}/${String(dVal.getMonth() + 1).padStart(2, '0')}`;
-                            
+
                             return (
-                              <tr 
-                                key={idx} 
+                              <tr
+                                key={idx}
                                 onClick={() => setSelectedCashFlowDay(day)}
                                 className="hover:bg-primary/5 transition-colors cursor-pointer border-b border-outline-variant/20"
                               >
                                 <td className="px-4 py-3 font-bold text-on-surface">{formattedDate}</td>
                                 <td className="px-4 py-3 text-right font-extrabold text-[#2ecc71]">+ R$ {day.receita.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
                                 <td className="px-4 py-3 text-right font-extrabold text-error">- R$ {day.despesa.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-                                <td className={`px-4 py-3 text-right font-black ${
-                                  result > 0 ? 'text-[#2ecc71]' : result < 0 ? 'text-error' : 'text-on-surface-variant'
-                                }`}>
+                                <td className={`px-4 py-3 text-right font-black ${result > 0 ? 'text-[#2ecc71]' : result < 0 ? 'text-error' : 'text-on-surface-variant'
+                                  }`}>
                                   {result > 0 ? '+' : ''} R$ {result.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                                 </td>
                               </tr>
@@ -6345,11 +6356,11 @@ export default function SystemPage() {
               const result = selectedCashFlowDay.receita - selectedCashFlowDay.despesa;
               const dVal = parseAnyDate(selectedCashFlowDay.dateStr);
               const formattedDateStr = `${String(dVal.getDate()).padStart(2, '0')}/${String(dVal.getMonth() + 1).padStart(2, '0')}/${dVal.getFullYear()}`;
-              
+
               return (
                 <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[300] flex items-center justify-center p-4">
                   <div className="bg-white-pure rounded-3xl max-w-lg w-full border border-outline-variant shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-                    
+
                     {/* Header */}
                     <div className="bg-surface-container px-6 py-4 border-b border-outline-variant/60 flex items-center justify-between">
                       <div>
@@ -6359,7 +6370,7 @@ export default function SystemPage() {
                         </h3>
                         <p className="text-[10px] text-on-surface-variant font-medium mt-0.5">Detalhamento de todas as entradas e saídas</p>
                       </div>
-                      <button 
+                      <button
                         onClick={() => setSelectedCashFlowDay(null)}
                         className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container-high/80 text-on-surface-variant hover:text-primary transition-all duration-200"
                       >
@@ -6369,13 +6380,12 @@ export default function SystemPage() {
 
                     {/* Content */}
                     <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto custom-scrollbar">
-                      
+
                       {/* Daily Balance Summary Pill */}
                       <div className="flex justify-between items-center bg-surface p-3.5 rounded-2xl border border-outline-variant/50">
                         <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">Saldo Acumulado</span>
-                        <span className={`text-[15px] font-black ${
-                          result > 0 ? 'text-[#2ecc71]' : result < 0 ? 'text-error' : 'text-on-surface-variant'
-                        }`}>
+                        <span className={`text-[15px] font-black ${result > 0 ? 'text-[#2ecc71]' : result < 0 ? 'text-error' : 'text-on-surface-variant'
+                          }`}>
                           {result > 0 ? '+' : ''} R$ {result.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                         </span>
                       </div>
@@ -6383,22 +6393,20 @@ export default function SystemPage() {
                       {/* Items List */}
                       <div className="space-y-2.5">
                         <p className="text-[11px] text-on-surface-variant font-extrabold uppercase tracking-widest pb-1 border-b border-outline-variant/20">Registros ({selectedCashFlowDay.items.length})</p>
-                        
+
                         {selectedCashFlowDay.items.map((item: any, i: number) => (
-                          <div 
-                            key={i} 
-                            className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${
-                              item.isRevenue 
-                                ? 'bg-[#2ecc71]/5 border-[#2ecc71]/15 hover:bg-[#2ecc71]/10' 
+                          <div
+                            key={i}
+                            className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${item.isRevenue
+                                ? 'bg-[#2ecc71]/5 border-[#2ecc71]/15 hover:bg-[#2ecc71]/10'
                                 : 'bg-error/5 border-error/15 hover:bg-error/10'
-                            }`}
+                              }`}
                           >
                             <div className="flex items-center gap-3">
-                              <span className={`material-symbols-outlined text-[18px] ${
-                                item.isRevenue ? 'text-[#2ecc71]' : 'text-error'
-                              }`}>
-                                {item.isRevenue 
-                                  ? (item.type === 'agendamento' ? 'spa' : 'add_circle') 
+                              <span className={`material-symbols-outlined text-[18px] ${item.isRevenue ? 'text-[#2ecc71]' : 'text-error'
+                                }`}>
+                                {item.isRevenue
+                                  ? (item.type === 'agendamento' ? 'spa' : 'add_circle')
                                   : 'remove_circle'}
                               </span>
                               <div className="min-w-0">
@@ -6408,9 +6416,8 @@ export default function SystemPage() {
                                 </p>
                               </div>
                             </div>
-                            <span className={`text-[12px] font-extrabold whitespace-nowrap ${
-                              item.isRevenue ? 'text-[#2ecc71]' : 'text-error'
-                            }`}>
+                            <span className={`text-[12px] font-extrabold whitespace-nowrap ${item.isRevenue ? 'text-[#2ecc71]' : 'text-error'
+                              }`}>
                               {item.isRevenue ? '+' : '-'} R$ {item.value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                             </span>
                           </div>
@@ -6421,7 +6428,7 @@ export default function SystemPage() {
 
                     {/* Footer */}
                     <div className="bg-surface-container px-6 py-4 border-t border-outline-variant/60 flex justify-end">
-                      <button 
+                      <button
                         onClick={() => setSelectedCashFlowDay(null)}
                         className="bg-primary hover:bg-[#6824a3] text-white-pure px-5 py-2 rounded-xl text-[12px] font-bold shadow-md hover:shadow-lg active:scale-95 transition-all duration-200"
                       >
@@ -6471,15 +6478,15 @@ export default function SystemPage() {
                         <div className="w-full flex justify-center gap-1 items-end h-full relative">
                           {/* Receita Bar */}
                           <div className="w-1/2 bg-emerald-500/80 rounded-t-sm transition-all duration-500 hover:bg-emerald-500 relative flex justify-center" style={{ height: `${Math.max(revHeight, 2)}%` }}>
-                             <span className="absolute -top-5 text-[9px] font-bold text-emerald-700 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                              {d.rev > 0 ? `R$ ${Math.round(d.rev/1000)}k` : ''}
-                             </span>
+                            <span className="absolute -top-5 text-[9px] font-bold text-emerald-700 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                              {d.rev > 0 ? `R$ ${Math.round(d.rev / 1000)}k` : ''}
+                            </span>
                           </div>
                           {/* Despesa Bar */}
                           <div className="w-1/2 bg-red-400/80 rounded-t-sm transition-all duration-500 hover:bg-red-500 relative flex justify-center" style={{ height: `${Math.max(expHeight, 2)}%` }}>
-                             <span className="absolute -top-5 text-[9px] font-bold text-red-700 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                              {d.exp > 0 ? `R$ ${Math.round(d.exp/1000)}k` : ''}
-                             </span>
+                            <span className="absolute -top-5 text-[9px] font-bold text-red-700 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                              {d.exp > 0 ? `R$ ${Math.round(d.exp / 1000)}k` : ''}
+                            </span>
                           </div>
                         </div>
                         <span className="text-[10px] font-bold text-on-surface-variant">{d.label}</span>
@@ -6510,7 +6517,7 @@ export default function SystemPage() {
               <div className="flex flex-col sm:flex-row gap-4 bg-white-pure p-4 rounded-2xl border border-outline-variant shadow-sm mb-4 mt-2">
                 <div className="flex-1 relative">
                   <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-                  <input 
+                  <input
                     type="text"
                     value={listSearchQuery}
                     onChange={(e) => setListSearchQuery(e.target.value)}
@@ -6519,7 +6526,7 @@ export default function SystemPage() {
                   />
                 </div>
                 <div className="sm:w-64">
-                  <select 
+                  <select
                     value={listSortOrder}
                     onChange={(e) => setListSortOrder(e.target.value as 'asc' | 'desc')}
                     className="w-full p-2.5 bg-surface rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-1 focus:ring-primary/40 text-[13px] font-medium"
@@ -6542,24 +6549,24 @@ export default function SystemPage() {
                   <tbody className="divide-y divide-outline-variant/40">
                     {patients
                       .filter(p => p.nome.toLowerCase().includes(listSearchQuery.toLowerCase()))
-                      .sort((a,b) => listSortOrder === 'asc' ? a.totalGasto - b.totalGasto : b.totalGasto - a.totalGasto)
+                      .sort((a, b) => listSortOrder === 'asc' ? a.totalGasto - b.totalGasto : b.totalGasto - a.totalGasto)
                       .slice(0, 100)
                       .map(p => (
-                      <tr key={p.id}>
-                        <td className="px-6 py-4 flex items-center gap-3 font-bold text-on-surface">
-                          {p.avatar && !p.avatar.includes('dicebear') ? (
-                            <Image width={32} height={32} src={p.avatar} alt={p.nome} className="h-8 w-8 rounded-full object-cover shrink-0" />
-                          ) : (
-                            <div className="h-8 w-8 rounded-full bg-surface-container flex items-center justify-center shrink-0 border border-outline-variant/40 text-on-surface-variant font-bold text-[10px]">
-                              {p.nome.charAt(0).toUpperCase()}
-                            </div>
-                          )}
-                          {p.nome}
-                        </td>
-                        <td className="px-6 py-4 text-emerald-600 font-bold">R$ {p.totalGasto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-                        <td className="px-6 py-4">{p.qtdeProcedimentos} sessões</td>
-                      </tr>
-                    ))}
+                        <tr key={p.id}>
+                          <td className="px-6 py-4 flex items-center gap-3 font-bold text-on-surface">
+                            {p.avatar && !p.avatar.includes('dicebear') ? (
+                              <Image width={32} height={32} src={p.avatar} alt={p.nome} className="h-8 w-8 rounded-full object-cover shrink-0" />
+                            ) : (
+                              <div className="h-8 w-8 rounded-full bg-surface-container flex items-center justify-center shrink-0 border border-outline-variant/40 text-on-surface-variant font-bold text-[10px]">
+                                {p.nome.charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            {p.nome}
+                          </td>
+                          <td className="px-6 py-4 text-emerald-600 font-bold">R$ {p.totalGasto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+                          <td className="px-6 py-4">{p.qtdeProcedimentos} sessões</td>
+                        </tr>
+                      ))}
                   </tbody>
                 </table>
               </div>
@@ -6586,12 +6593,11 @@ export default function SystemPage() {
                     <span className="material-symbols-outlined text-[20px]">forum</span>
                     WhatsApp — Central de Atendimento
                   </h3>
-                  <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide ${
-                    whatsappInstance?.status === 'conectado' ? 'bg-emerald-500/10 text-emerald-700'
+                  <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wide ${whatsappInstance?.status === 'conectado' ? 'bg-emerald-500/10 text-emerald-700'
                       : whatsappInstance?.status === 'conectando' ? 'bg-amber-500/10 text-amber-700'
-                      : whatsappInstance?.status === 'erro' ? 'bg-error/10 text-error'
-                      : 'bg-slate-500/10 text-slate-600'
-                  }`}>
+                        : whatsappInstance?.status === 'erro' ? 'bg-error/10 text-error'
+                          : 'bg-slate-500/10 text-slate-600'
+                    }`}>
                     {whatsappInstance?.status || 'desconectado'}
                   </span>
                 </div>
@@ -7000,52 +7006,52 @@ export default function SystemPage() {
                         telefone: companyData.telefone
                       })
                       .eq('id', companyData.id);
-                      
+
                     if (error) showAlert('Erro ao atualizar dados: ' + error.message);
                     else showAlert('Dados da empresa salvos com sucesso!');
                   }
                 }}>
                   <div>
                     <label className="block text-[11px] font-bold text-on-surface-variant mb-1">Nome da Clínica</label>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       value={companyData.nome}
-                      onChange={(e) => setCompanyData({...companyData, nome: e.target.value})}
+                      onChange={(e) => setCompanyData({ ...companyData, nome: e.target.value })}
                       disabled={currentUser?.role !== 'admin'}
                       className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[13px] disabled:opacity-60"
                     />
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-on-surface-variant mb-1">CNPJ</label>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       value={companyData.cnpj}
-                      onChange={(e) => setCompanyData({...companyData, cnpj: e.target.value})}
+                      onChange={(e) => setCompanyData({ ...companyData, cnpj: e.target.value })}
                       disabled={currentUser?.role !== 'admin'}
                       className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[13px] disabled:opacity-60"
                     />
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-on-surface-variant mb-1">Endereço Completo</label>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       value={companyData.endereco}
-                      onChange={(e) => setCompanyData({...companyData, endereco: e.target.value})}
+                      onChange={(e) => setCompanyData({ ...companyData, endereco: e.target.value })}
                       disabled={currentUser?.role !== 'admin'}
                       className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[13px] disabled:opacity-60"
                     />
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-on-surface-variant mb-1">Telefone / Contato</label>
-                    <input 
-                      type="text" 
+                    <input
+                      type="text"
                       value={companyData.telefone}
-                      onChange={(e) => setCompanyData({...companyData, telefone: e.target.value})}
+                      onChange={(e) => setCompanyData({ ...companyData, telefone: e.target.value })}
                       disabled={currentUser?.role !== 'admin'}
                       className="w-full bg-surface-container-lowest border border-outline-variant rounded-xl px-4 py-2.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-[13px] disabled:opacity-60"
                     />
                   </div>
-                  
+
                   {currentUser?.role === 'admin' && (
                     <div className="pt-4">
                       <button type="submit" className="bg-primary hover:bg-primary/90 text-white-pure px-6 py-2.5 rounded-xl text-[13px] font-bold transition-all shadow-sm">
@@ -7062,7 +7068,7 @@ export default function SystemPage() {
         {currentTab === 'whatsapp-chats' && (
           <section className="flex-1 overflow-y-auto p-4 sm:p-8 bg-surface">
             <div className="max-w-6xl mx-auto h-full flex flex-col md:flex-row gap-6">
-              
+
               {/* Lista de Chats */}
               <div className="w-full md:w-1/3 bg-white-pure rounded-3xl border border-outline-variant flex flex-col h-[calc(100vh-8rem)]">
                 <div className="p-4 border-b border-outline-variant/50">
@@ -7110,7 +7116,7 @@ export default function SystemPage() {
                             payloadUpdate.contexto = null;
                           }
                           const res = await supabase.from('whatsapp_conversations').update(payloadUpdate).eq('id', selectedWhatsappChat.id);
-                          
+
                           if (!res.error) {
                             await supabase.from('whatsapp_conversation_events').insert({
                               conversation_id: selectedWhatsappChat.id,
@@ -7168,12 +7174,23 @@ export default function SystemPage() {
                   </div>
                   <div>
                     <h2 className="text-[18px] font-bold text-on-surface">Gabi Almeida Estética Sistema</h2>
-                    <p className="text-[13px] text-on-surface-variant font-bold">Versão atual: 3.42.0</p>
+                    <p className="text-[13px] text-on-surface-variant font-bold">Versão atual: 3.43.0</p>
                   </div>
                 </div>
 
                 <div className="space-y-4">
                   <h3 className="text-[14px] font-bold text-primary border-b border-outline-variant/30 pb-2">Histórico de Versões (Changelog)</h3>
+
+                  <div className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/50 mb-4">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="font-bold text-[14px] text-on-surface">Versão 3.43.0</span>
+                      <span className="text-[11px] font-bold text-on-surface-variant px-2 py-1 bg-surface-container rounded-lg">18 Dezembro 2026</span>
+                    </div>
+                    <ul className="list-disc pl-5 space-y-1.5 text-[13px] text-on-surface-variant mt-3">
+                      <li><strong className="text-on-surface">Novo Status "Cancelado" na Agenda:</strong> Adicionada a opção <strong>Cancelado</strong> no cadastro/edição de agendamentos, filtros, legendas e visualização na Agenda, liberando o horário automaticamente para novos atendimentos e sem somar no faturamento do dia.</li>
+                      <li><strong className="text-on-surface">Métrica de Cancelamentos no Dashboard:</strong> Novo indicador <strong>Cancelados no Período</strong> no Dashboard (e no relatório compartilhável) contabilizando cancelamentos feitos tanto manualmente quanto pelo WhatsApp.</li>
+                    </ul>
+                  </div>
 
                   <div className="bg-surface-container-lowest rounded-2xl p-4 border border-outline-variant/50 mb-4">
                     <div className="flex justify-between items-center mb-2">
@@ -7791,9 +7808,9 @@ export default function SystemPage() {
             >
               <span className="material-symbols-outlined text-[20px]">close</span>
             </button>
-            
+
             <h3 className="font-manrope text-[20px] font-bold text-primary mb-6">Editar Perfil</h3>
-            
+
             <form onSubmit={async (e) => {
               e.preventDefault();
               const d = new FormData(e.currentTarget);
@@ -7801,7 +7818,7 @@ export default function SystemPage() {
               const phone = d.get('phone') as string;
               const avatar = (newUserAvatarUrl || (d.get('avatar') as string) || '').trim();
 
-              if(name) {
+              if (name) {
                 const upd = { ...currentUser, name, phone, avatar: avatar || currentUser.avatar };
                 try {
                   const res = await fetch('/api/auth/users/update', {
@@ -7896,7 +7913,7 @@ export default function SystemPage() {
                 <label className="block text-[11px] font-bold text-on-surface-variant mb-2">ou URL da Foto (opcional)</label>
                 <input name="avatar" defaultValue={currentUser.avatar || ''} className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary" placeholder="https://..." />
               </div>
-              
+
               <div className="pt-4 flex gap-4">
                 <button type="button" onClick={() => { setIsEditProfileModalOpen(false); setNewUserAvatarUrl(''); }} className="flex-1 py-3 border border-outline-variant rounded-xl font-bold">Cancelar</button>
                 <button type="submit" className="flex-1 py-3 bg-primary text-white-pure rounded-xl font-bold shadow-md hover:opacity-90">Salvar Mudanças</button>
@@ -7918,29 +7935,29 @@ export default function SystemPage() {
       {dialogState.isOpen && (
         <div className="fixed inset-0 bg-[#31302fd0] backdrop-blur-md flex items-center justify-center z-50 p-0 sm:p-4 animate-fade-in">
           <div className="bg-white-pure sm:rounded-3xl border border-outline-variant w-full max-w-sm p-5 sm:p-8 shadow-2xl relative h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto select-none flex flex-col items-center">
-            
+
             <div className="w-16 h-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6">
               <span className="material-symbols-outlined text-3xl">
                 {dialogState.type === 'confirm' ? 'help_outline' : 'info'}
               </span>
             </div>
-            
+
             <p className="font-manrope text-[16px] font-bold text-center text-on-surface mb-6 leading-tight whitespace-pre-wrap">
               {dialogState.message}
             </p>
 
             <div className="flex gap-3 w-full mt-2">
               {dialogState.type === 'confirm' && (
-                <button 
+                <button
                   onClick={() => setDialogState({ ...dialogState, isOpen: false })}
                   className="flex-1 py-3 text-[12px] font-bold text-on-surface border border-outline-variant rounded-xl hover:bg-surface transition-all cursor-pointer"
                 >
                   Cancelar
                 </button>
               )}
-              <button 
+              <button
                 onClick={() => {
-                  if(dialogState.onConfirm) dialogState.onConfirm();
+                  if (dialogState.onConfirm) dialogState.onConfirm();
                   setDialogState({ ...dialogState, isOpen: false });
                 }}
                 className="flex-1 py-3 text-[12px] font-bold text-white-pure bg-primary rounded-xl hover:opacity-95 transition-all cursor-pointer shadow-md"
@@ -7996,7 +8013,7 @@ export default function SystemPage() {
       {isNewUserModalOpen && (
         <div className="fixed inset-0 bg-[#31302fd0] backdrop-blur-md flex items-center justify-center z-50 p-0 sm:p-4 animate-fade-in">
           <div className="bg-white-pure sm:rounded-3xl border border-outline-variant w-full max-w-xl p-5 sm:p-8 shadow-2xl relative h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto select-none">
-            
+
             <button
               onClick={() => {
                 setIsNewUserModalOpen(false);
@@ -8253,7 +8270,7 @@ export default function SystemPage() {
                 >
                   Cancelar
                 </button>
-                <button 
+                <button
                   type="submit"
                   className="flex-1 py-3 text-[12px] font-bold text-white-pure bg-primary rounded-xl hover:opacity-95 transition-all cursor-pointer shadow-md"
                 >
@@ -8270,8 +8287,8 @@ export default function SystemPage() {
       {isPatientModalOpen && (
         <div className="fixed inset-0 bg-[#31302fd0] backdrop-blur-md flex items-center justify-center z-[70] p-0 sm:p-4 animate-fade-in">
           <div className="bg-white-pure sm:rounded-3xl border border-outline-variant w-full max-w-xl p-5 sm:p-8 shadow-2xl relative h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto select-none">
-            
-            <button 
+
+            <button
               onClick={() => setIsPatientModalOpen(false)}
               className="absolute top-6 right-6 text-on-surface-variant hover:text-primary transition-all p-2 font-black"
             >
@@ -8292,7 +8309,7 @@ export default function SystemPage() {
               const nome = (document.getElementById('new_pat_name') as HTMLInputElement).value;
               const telefone = (document.getElementById('new_pat_phone') as HTMLInputElement).value;
               const cpf = (document.getElementById('new_pat_cpf') as HTMLInputElement).value;
-              
+
               if (!nome) {
                 showAlert('Nome é obrigatório.');
                 return;
@@ -8353,9 +8370,9 @@ export default function SystemPage() {
               }
               setIsPatientModalOpen(false);
             }}>
-              
+
               <div className="space-y-4 font-sans text-[13px]">
-                
+
                 {/* Avatar upload section removed */}
                 <div className="hidden"></div>
 
@@ -8378,10 +8395,10 @@ export default function SystemPage() {
                     <label className="block text-on-surface-variant font-bold mb-1 ml-1 text-[11px] uppercase tracking-wider">Nome Completo</label>
                     <div className="relative">
                       <span className="material-symbols-outlined absolute left-3 top-3.5 text-on-surface-variant text-[18px]">person</span>
-                      <input 
+                      <input
                         id="new_pat_name"
-                        type="text" 
-                        placeholder="Ex: Maria Carolina da Silva" 
+                        type="text"
+                        placeholder="Ex: Maria Carolina da Silva"
                         defaultValue={editingPatientId ? patients.find(p => p.id === editingPatientId)?.nome : ''}
                         className="w-full bg-[#f7f3f0] text-on-surface pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 border border-transparent focus:border-primary transition-all font-medium"
                       />
@@ -8395,20 +8412,20 @@ export default function SystemPage() {
                     <div className="flex gap-2">
                       <div className="relative flex-1">
                         <span className="material-symbols-outlined absolute left-3 top-3.5 text-on-surface-variant text-[18px]">call</span>
-                        <input 
+                        <input
                           id="new_pat_phone"
-                          type="text" 
-                          placeholder="(11) 90000-0000" 
+                          type="text"
+                          placeholder="(11) 90000-0000"
                           defaultValue={editingPatientId ? patients.find(p => p.id === editingPatientId)?.telefone || '' : ''}
                           className="w-full bg-[#f7f3f0] text-on-surface pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 border border-transparent focus:border-primary transition-all"
                         />
                       </div>
                       <button type="button" onClick={() => {
                         const input = document.getElementById('new_pat_phone') as HTMLInputElement;
-                        if(input.value.length > 5) {
+                        if (input.value.length > 5) {
                           const nameInput = document.getElementById('new_pat_name') as HTMLInputElement;
                           if (nameInput && !nameInput.value) {
-                             nameInput.value = 'Cliente (Via WhatsApp)';
+                            nameInput.value = 'Cliente (Via WhatsApp)';
                           }
                           showAlert('Cadastros encontrados e vinculados via WhatsApp com sucesso!');
                         } else {
@@ -8424,10 +8441,10 @@ export default function SystemPage() {
                     <label className="block text-on-surface-variant font-bold mb-1 ml-1 text-[11px] uppercase tracking-wider">CPF</label>
                     <div className="relative">
                       <span className="material-symbols-outlined absolute left-3 top-3.5 text-on-surface-variant text-[18px]">pin</span>
-                      <input 
+                      <input
                         id="new_pat_cpf"
-                        type="text" 
-                        placeholder="000.000.000-00" 
+                        type="text"
+                        placeholder="000.000.000-00"
                         defaultValue={editingPatientId ? patients.find(p => p.id === editingPatientId)?.cpf || '' : ''}
                         className="w-full bg-[#f7f3f0] text-on-surface pl-10 pr-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 border border-transparent focus:border-primary transition-all"
                       />
@@ -8438,14 +8455,14 @@ export default function SystemPage() {
               </div>
 
               <div className="pt-8 flex gap-3 mt-4 border-t border-outline-variant/50">
-                <button 
+                <button
                   type="button"
                   onClick={() => setIsPatientModalOpen(false)}
                   className="flex-1 py-3 text-[12px] font-bold text-on-surface border border-outline-variant rounded-xl hover:bg-surface transition-all cursor-pointer"
                 >
                   Cancelar
                 </button>
-                <button 
+                <button
                   type="submit"
                   className="flex-1 py-3 text-[12px] font-bold text-white-pure bg-primary rounded-xl hover:opacity-95 transition-all cursor-pointer shadow-md"
                 >
@@ -8462,7 +8479,7 @@ export default function SystemPage() {
       {isServiceModalOpen && (
         <div className="fixed inset-0 bg-[#31302fd0] backdrop-blur-md flex items-center justify-center z-50 p-0 sm:p-4 animate-fade-in">
           <div className="bg-white-pure sm:rounded-3xl border border-outline-variant w-full max-w-lg p-5 sm:p-8 shadow-2xl relative h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto select-none">
-            <button 
+            <button
               onClick={() => setIsServiceModalOpen(false)}
               className="absolute top-6 right-6 p-2 rounded-full hover:bg-surface-container/50 text-on-surface transition-colors"
             >
@@ -8480,7 +8497,7 @@ export default function SystemPage() {
               const priceStr = formData.get('price') as string;
               const price = parseFloat(priceStr.replace(/[^0-9,.-]/g, '').replace(',', '.'));
               try {
-                if(editingService) {
+                if (editingService) {
                   const { data, error } = await supabase
                     .from('servicos')
                     .update(mapServicoToBackend({ nome: name, categoria: category, duracao: duration, preco: price }))
@@ -8511,26 +8528,26 @@ export default function SystemPage() {
                 <input required name="name" defaultValue={editingService?.nome || ''} type="text" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="ex: Peeling Químico" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                 <div>
-                   <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Categoria</label>
-                   <select required name="category" defaultValue={editingService?.categoria || 'Estética'} className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary appearance-none custom-select-arrow">
-                     <option value="Estética">Estética</option>
-                     
-                     <option value="Consulta">Consulta</option>
-                   </select>
-                 </div>
-                 <div>
-                   <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Duração (Ex: 40 min)</label>
-                   <input required name="duration" defaultValue={editingService?.duracao || ''} type="text" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="ex: 45 min" />
-                 </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Categoria</label>
+                  <select required name="category" defaultValue={editingService?.categoria || 'Estética'} className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary appearance-none custom-select-arrow">
+                    <option value="Estética">Estética</option>
+
+                    <option value="Consulta">Consulta</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Duração (Ex: 40 min)</label>
+                  <input required name="duration" defaultValue={editingService?.duracao || ''} type="text" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="ex: 45 min" />
+                </div>
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Preço Base (R$)</label>
                 <input required name="price" defaultValue={editingService?.preco || ''} type="number" step="0.01" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="ex: 120.00" />
               </div>
               <div className="pt-4 pb-2 flex gap-4">
-                  <button type="button" onClick={() => setIsServiceModalOpen(false)} className="flex-1 py-3 text-[12px] font-bold text-on-surface border border-outline-variant rounded-xl hover:bg-surface transition-all">Cancelar</button>
-                  <button type="submit" className="flex-1 py-3 text-[12px] font-bold text-white-pure bg-primary rounded-xl hover:opacity-95 transition-all shadow-md">Salvar</button>
+                <button type="button" onClick={() => setIsServiceModalOpen(false)} className="flex-1 py-3 text-[12px] font-bold text-on-surface border border-outline-variant rounded-xl hover:bg-surface transition-all">Cancelar</button>
+                <button type="submit" className="flex-1 py-3 text-[12px] font-bold text-white-pure bg-primary rounded-xl hover:opacity-95 transition-all shadow-md">Salvar</button>
               </div>
             </form>
           </div>
@@ -8541,7 +8558,7 @@ export default function SystemPage() {
       {isInventoryModalOpen && (
         <div className="fixed inset-0 bg-[#31302fd0] backdrop-blur-md flex items-center justify-center z-50 p-0 sm:p-4 animate-fade-in">
           <div className="bg-white-pure sm:rounded-3xl border border-outline-variant w-full max-w-lg p-5 sm:p-8 shadow-2xl relative h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto select-none">
-            <button 
+            <button
               onClick={() => setIsInventoryModalOpen(false)}
               className="absolute top-6 right-6 p-2 rounded-full hover:bg-surface-container/50 text-on-surface transition-colors"
             >
@@ -8560,9 +8577,9 @@ export default function SystemPage() {
               const type = formData.get('type') as string;
               const salePrice = parseFloat(formData.get('salePrice') as string) || 0;
               const costPrice = parseFloat(formData.get('costPrice') as string) || 0;
-              
+
               try {
-                if(editingInventory) {
+                if (editingInventory) {
                   const { data, error } = await supabase
                     .from('inventory')
                     .update(mapInventoryToBackend({ name, unit, quantity, minQuantity, type, salePrice, costPrice }))
@@ -8603,32 +8620,32 @@ export default function SystemPage() {
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                 <div>
-                   <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Unidade</label>
-                   <input required name="unit" defaultValue={editingInventory?.unit || ''} type="text" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="ex: un, frasco" />
-                 </div>
-                 <div>
-                   <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Qtde Atual</label>
-                   <input required name="quantity" defaultValue={editingInventory?.quantity || ''} type="number" min="0" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" />
-                 </div>
-                 <div>
-                   <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Estoque Mín</label>
-                   <input required name="minQuantity" defaultValue={editingInventory?.minQuantity || ''} type="number" min="0" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" />
-                 </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Unidade</label>
+                  <input required name="unit" defaultValue={editingInventory?.unit || ''} type="text" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="ex: un, frasco" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Qtde Atual</label>
+                  <input required name="quantity" defaultValue={editingInventory?.quantity || ''} type="number" min="0" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Estoque Mín</label>
+                  <input required name="minQuantity" defaultValue={editingInventory?.minQuantity || ''} type="number" min="0" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" />
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                 <div>
-                   <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Preço Pago (Custo) R$</label>
-                   <input name="costPrice" defaultValue={editingInventory?.costPrice || ''} type="number" step="0.01" min="0" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="0.00" />
-                 </div>
-                 <div>
-                   <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Preço de Venda R$</label>
-                   <input name="salePrice" defaultValue={editingInventory?.salePrice || ''} type="number" step="0.01" min="0" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="0.00" />
-                 </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Preço Pago (Custo) R$</label>
+                  <input name="costPrice" defaultValue={editingInventory?.costPrice || ''} type="number" step="0.01" min="0" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="0.00" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Preço de Venda R$</label>
+                  <input name="salePrice" defaultValue={editingInventory?.salePrice || ''} type="number" step="0.01" min="0" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="0.00" />
+                </div>
               </div>
               <div className="pt-4 pb-2 flex gap-4">
-                  <button type="button" onClick={() => setIsInventoryModalOpen(false)} className="flex-1 py-3 text-[12px] font-bold text-on-surface border border-outline-variant rounded-xl hover:bg-surface transition-all">Cancelar</button>
-                  <button type="submit" className="flex-1 py-3 text-[12px] font-bold text-white-pure bg-primary rounded-xl hover:opacity-95 transition-all shadow-md">Salvar</button>
+                <button type="button" onClick={() => setIsInventoryModalOpen(false)} className="flex-1 py-3 text-[12px] font-bold text-on-surface border border-outline-variant rounded-xl hover:bg-surface transition-all">Cancelar</button>
+                <button type="submit" className="flex-1 py-3 text-[12px] font-bold text-white-pure bg-primary rounded-xl hover:opacity-95 transition-all shadow-md">Salvar</button>
               </div>
             </form>
           </div>
@@ -8639,7 +8656,7 @@ export default function SystemPage() {
       {isTransactionModalOpen && (
         <div className="fixed inset-0 bg-[#31302fd0] backdrop-blur-md flex items-center justify-center z-50 p-0 sm:p-4 animate-fade-in">
           <div className="bg-white-pure sm:rounded-3xl border border-outline-variant w-full max-w-lg p-5 sm:p-8 shadow-2xl relative h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto select-none">
-            <button 
+            <button
               onClick={() => setIsTransactionModalOpen(false)}
               className="absolute top-6 right-6 p-2 rounded-full hover:bg-surface-container/50 text-on-surface transition-colors"
             >
@@ -8657,9 +8674,9 @@ export default function SystemPage() {
               const status = formData.get('status') as 'Confirmado' | 'Pago' | 'Pendente';
               const valorStr = formData.get('valor') as string;
               const valor = parseFloat(valorStr.replace(/[^0-9,.-]/g, '').replace(',', '.'));
-              
+
               try {
-                if(editingCobranca) {
+                if (editingCobranca) {
                   const { data: result, error } = await supabase
                     .from('cobrancas')
                     .update(mapCobrancaToBackend({ descricao, data, categoria, status, valor }))
@@ -8690,38 +8707,38 @@ export default function SystemPage() {
                 <input required name="descricao" defaultValue={editingCobranca?.descricao || ''} type="text" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="ex: Compra de materiais" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                 <div>
-                   <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Data</label>
-                    <input required name="data" defaultValue={editingCobranca?.data || 'Hoje, 10:00'} type="text" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" />
-                 </div>
-                 <div>
-                   <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Valor (R$)</label>
-                    <input required name="valor" defaultValue={editingCobranca?.valor || ''} type="number" step="0.01" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="-150.00" />
-                 </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Data</label>
+                  <input required name="data" defaultValue={editingCobranca?.data || 'Hoje, 10:00'} type="text" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Valor (R$)</label>
+                  <input required name="valor" defaultValue={editingCobranca?.valor || ''} type="number" step="0.01" className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary placeholder:text-on-surface-variant/50" placeholder="-150.00" />
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                 <div>
-                   <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Categoria</label>
-                    <select required name="categoria" defaultValue={editingCobranca?.categoria || 'Procedimento'} className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary appearance-none custom-select-arrow">
-                     <option value="Procedimento">Procedimento (Ganho)</option>
-                     <option value="Insumos">Insumos (Despesa)</option>
-                     <option value="Aluguel">Aluguel (Despesa)</option>
-                     <option value="Pessoal">Pessoal (Despesa)</option>
-                     <option value="Sistemas">Sistemas (Despesa)</option>
-                   </select>
-                 </div>
-                 <div>
-                   <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Status</label>
-                    <select required name="status" defaultValue={editingCobranca?.status || 'Confirmado'} className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary appearance-none custom-select-arrow">
-                     <option value="Confirmado">Confirmado</option>
-                     <option value="Pago">Pago</option>
-                     <option value="Pendente">Pendente</option>
-                   </select>
-                 </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Categoria</label>
+                  <select required name="categoria" defaultValue={editingCobranca?.categoria || 'Procedimento'} className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary appearance-none custom-select-arrow">
+                    <option value="Procedimento">Procedimento (Ganho)</option>
+                    <option value="Insumos">Insumos (Despesa)</option>
+                    <option value="Aluguel">Aluguel (Despesa)</option>
+                    <option value="Pessoal">Pessoal (Despesa)</option>
+                    <option value="Sistemas">Sistemas (Despesa)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wider mb-2">Status</label>
+                  <select required name="status" defaultValue={editingCobranca?.status || 'Confirmado'} className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary appearance-none custom-select-arrow">
+                    <option value="Confirmado">Confirmado</option>
+                    <option value="Pago">Pago</option>
+                    <option value="Pendente">Pendente</option>
+                  </select>
+                </div>
               </div>
               <div className="pt-4 pb-2 flex gap-4">
-                  <button type="button" onClick={() => setIsTransactionModalOpen(false)} className="flex-1 py-3 text-[12px] font-bold text-on-surface border border-outline-variant rounded-xl hover:bg-surface transition-all">Cancelar</button>
-                  <button type="submit" className="flex-1 py-3 text-[12px] font-bold text-white-pure bg-primary rounded-xl hover:opacity-95 transition-all shadow-md">Salvar</button>
+                <button type="button" onClick={() => setIsTransactionModalOpen(false)} className="flex-1 py-3 text-[12px] font-bold text-on-surface border border-outline-variant rounded-xl hover:bg-surface transition-all">Cancelar</button>
+                <button type="submit" className="flex-1 py-3 text-[12px] font-bold text-white-pure bg-primary rounded-xl hover:opacity-95 transition-all shadow-md">Salvar</button>
               </div>
             </form>
           </div>
@@ -8742,24 +8759,24 @@ export default function SystemPage() {
               <p className="text-[13px] text-on-surface-variant mb-6">
                 Já existe um agendamento marcado para este mesmo dia e horário. Digite sua senha para liberar a sobreposição.
               </p>
-              
+
               <form onSubmit={handleConfirmConflict} className="w-full space-y-4">
                 <div>
-                  <input 
-                    type="password" 
+                  <input
+                    type="password"
                     required
-                    placeholder="Sua senha de acesso" 
+                    placeholder="Sua senha de acesso"
                     value={conflictPassword}
                     onChange={(e) => setConflictPassword(e.target.value)}
                     className="w-full bg-surface-container px-4 py-3 rounded-xl border border-outline-variant focus:outline-primary text-center font-bold tracking-widest"
                   />
                   {conflictError && <p className="text-red-500 text-[11px] font-bold mt-2">{conflictError}</p>}
                 </div>
-                
+
                 <div className="flex gap-3 pt-2">
-                  <button 
-                    type="button" 
-                    onClick={() => { 
+                  <button
+                    type="button"
+                    onClick={() => {
                       setIsConflictModalOpen(false);
                       setConflictPendingData(null);
                       setConflictPassword('');
@@ -8769,7 +8786,7 @@ export default function SystemPage() {
                   >
                     Cancelar
                   </button>
-                  <button 
+                  <button
                     type="submit"
                     disabled={isValidatingConflict}
                     className="flex-1 py-3 text-[12px] font-bold text-white-pure bg-red-600 rounded-xl hover:bg-red-700 transition-all shadow-md disabled:opacity-70 flex justify-center items-center"
@@ -8786,8 +8803,8 @@ export default function SystemPage() {
       {isNewAppointmentOpen && (
         <div className="fixed inset-0 bg-[#31302fd0] backdrop-blur-md flex items-center justify-center z-50 p-0 sm:p-4 animate-fade-in">
           <div className="bg-white-pure sm:rounded-3xl border border-outline-variant w-full max-w-lg p-5 sm:p-8 shadow-2xl relative h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto select-none">
-            
-            <button 
+
+            <button
               onClick={() => {
                 setIsNewAppointmentOpen(false);
                 setEditingAppointment(null);
@@ -8810,12 +8827,12 @@ export default function SystemPage() {
             </div>
 
             <form onSubmit={handleAddNewAgendamento} className="space-y-4 font-sans text-[13px]">
-              
+
               {/* Cliente */}
               <div className="space-y-1.5">
                 <label className="font-bold text-on-surface-variant">Cliente</label>
                 <div className="flex gap-2">
-                  <CustomSearchableSelect 
+                  <CustomSearchableSelect
                     value={newApptPatient}
                     onChange={(v) => setNewApptPatient(v)}
                     placeholder="Busque ou selecione um cliente..."
@@ -8852,24 +8869,24 @@ export default function SystemPage() {
                     <CustomSearchableSelect
                       value={proc}
                       onChange={(v) => {
-                         const newArr = [...arr];
-                         newArr[index] = v;
-                         const updatedProcs = newArr.join(' + ');
-                         setNewApptProcedure(updatedProcs);
-                         const sel = services.find(s => s.nome === v);
-                         if(index === 0 && sel) {
-                           setNewApptCategory(sel.categoria as any);
-                         }
-                         // Calculate sum of procedure prices
-                         let sumPrice = 0;
-                         newArr.forEach(procName => {
-                           const s = services.find(srv => srv.nome === procName);
-                           if (s) sumPrice += s.preco;
-                         });
-                         setNewApptValor(sumPrice > 0 ? sumPrice.toString() : '');
+                        const newArr = [...arr];
+                        newArr[index] = v;
+                        const updatedProcs = newArr.join(' + ');
+                        setNewApptProcedure(updatedProcs);
+                        const sel = services.find(s => s.nome === v);
+                        if (index === 0 && sel) {
+                          setNewApptCategory(sel.categoria as any);
+                        }
+                        // Calculate sum of procedure prices
+                        let sumPrice = 0;
+                        newArr.forEach(procName => {
+                          const s = services.find(srv => srv.nome === procName);
+                          if (s) sumPrice += s.preco;
+                        });
+                        setNewApptValor(sumPrice > 0 ? sumPrice.toString() : '');
                       }}
                       placeholder="Busque ou selecione um procedimento..."
-                      options={services.slice().sort((a,b) => a.nome.localeCompare(b.nome)).map(s => ({ label: `${s.nome} (R$ ${s.preco})`, value: s.nome }))}
+                      options={services.slice().sort((a, b) => a.nome.localeCompare(b.nome)).map(s => ({ label: `${s.nome} (R$ ${s.preco})`, value: s.nome }))}
                     />
                     {arr.length > 1 && (
                       <button type="button" onClick={() => {
@@ -8886,7 +8903,7 @@ export default function SystemPage() {
 
               {/* Professional, Date and Time grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                
+
                 <div className="space-y-1.5">
                   <label className="font-bold text-on-surface-variant">Profissional</label>
                   <input
@@ -8914,6 +8931,7 @@ export default function SystemPage() {
                     <option value="Em Atendimento">Em Atendimento</option>
                     <option value="Finalizado">Finalizado</option>
                     <option value="Pendente">Pendente</option>
+                    <option value="Cancelado">Cancelado</option>
                   </select>
                 </div>
 
@@ -8932,10 +8950,10 @@ export default function SystemPage() {
 
                 <div className="space-y-1.5">
                   <label className="font-bold text-on-surface-variant">Data</label>
-                  <input 
+                  <input
                     type="date"
                     value={newApptDate}
-                    onChange={(e)=>setNewApptDate(e.target.value)}
+                    onChange={(e) => setNewApptDate(e.target.value)}
                     className="w-full p-2.5 bg-surface rounded-xl border border-outline-variant/60 focus:outline-none focus:ring-1 focus:ring-primary/40 font-medium font-sans text-[13px]"
                     required
                   />
@@ -8943,10 +8961,10 @@ export default function SystemPage() {
 
                 <div className="space-y-1.5">
                   <label className="font-bold text-on-surface-variant">Horário</label>
-                  <input 
+                  <input
                     type="time"
                     value={newApptTime}
-                    onChange={(e)=>setNewApptTime(e.target.value)}
+                    onChange={(e) => setNewApptTime(e.target.value)}
                     className="w-full p-2.5 bg-surface rounded-xl border border-outline-variant/60 focus:outline-none font-sans text-[13px]"
                     required
                   />
@@ -8998,7 +9016,7 @@ export default function SystemPage() {
                 >
                   Cancelar
                 </button>
-                <button 
+                <button
                   type="submit"
                   className="flex-1 py-3 text-[12px] font-bold text-white-pure bg-primary rounded-xl hover:opacity-95 transition-all cursor-pointer shadow-md"
                 >
@@ -9270,7 +9288,7 @@ export default function SystemPage() {
       {activeLightboxImage && (
         <div className="fixed inset-0 bg-[#000000e0] backdrop-blur-md flex items-center justify-center z-50 p-4" onClick={() => setActiveLightboxImage('')}>
           <div className="relative max-w-4xl max-h-[90vh]">
-            <button 
+            <button
               onClick={() => setActiveLightboxImage('')}
               className="absolute -top-12 right-0 text-white-pure hover:text-primary transition-all p-2 font-black flex items-center gap-1 cursor-pointer bg-black/40 rounded-full"
             >
@@ -9287,9 +9305,9 @@ export default function SystemPage() {
           <div className="bg-white-pure rounded-[24px] shadow-2xl p-6 lg:p-8 w-full max-w-[400px]">
             <h3 className="font-manrope text-[20px] font-extrabold text-on-surface mb-2">Classificar Foto</h3>
             <p className="text-[13px] text-on-surface-variant mb-6">Onde esta foto deve ser armazenada no prontuário do cliente?</p>
-            
+
             <div className="flex flex-col gap-3">
-              <button 
+              <button
                 onClick={async () => {
                   const photoType: 'Antes' | 'Depois' | 'Evolução' = 'Antes';
                   if (!pendingEvolutionPhoto || !selectedPatient.id) return;
@@ -9316,7 +9334,7 @@ export default function SystemPage() {
                 <span className="material-symbols-outlined text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
               </button>
 
-              <button 
+              <button
                 onClick={async () => {
                   const photoType: 'Antes' | 'Depois' | 'Evolução' = 'Depois';
                   if (!pendingEvolutionPhoto || !selectedPatient.id) return;
@@ -9343,7 +9361,7 @@ export default function SystemPage() {
                 <span className="material-symbols-outlined text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
               </button>
 
-              <button 
+              <button
                 onClick={async () => {
                   const photoType: 'Antes' | 'Depois' | 'Evolução' = 'Evolução';
                   if (!pendingEvolutionPhoto || !selectedPatient.id) return;
@@ -9370,8 +9388,8 @@ export default function SystemPage() {
                 <span className="material-symbols-outlined text-on-surface-variant opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
               </button>
             </div>
-            
-            <button 
+
+            <button
               onClick={() => setPendingEvolutionPhoto(null)}
               className="mt-6 w-full py-3 rounded-xl font-bold text-[13px] text-on-surface-variant hover:bg-surface-container transition-colors"
             >
@@ -9408,8 +9426,8 @@ export default function SystemPage() {
 
             {/* Menu de Opções */}
             <div className="grid grid-cols-5 gap-2 border-t border-outline-variant/50 mt-6 pt-4 text-center">
-              <a 
-                href={`tel:${interactClient.telefone || ''}`} 
+              <a
+                href={`tel:${interactClient.telefone || ''}`}
                 onClick={() => setIsClientInteractModalOpen(false)}
                 className="flex flex-col items-center justify-center p-2 rounded-2xl hover:bg-surface transition-all cursor-pointer min-h-[70px]"
               >
@@ -9417,7 +9435,7 @@ export default function SystemPage() {
                 <span className="text-[11px] font-bold text-on-surface mt-1">Ligar</span>
               </a>
 
-              <button 
+              <button
                 onClick={() => setIsWhatsAppSubmenuOpen(!isWhatsAppSubmenuOpen)}
                 className={`flex flex-col items-center justify-center p-2 rounded-2xl hover:bg-surface transition-all cursor-pointer min-h-[70px] ${isWhatsAppSubmenuOpen ? 'bg-primary/5 border border-primary/20' : ''}`}
               >
@@ -9425,7 +9443,7 @@ export default function SystemPage() {
                 <span className="text-[11px] font-bold text-on-surface mt-1">Whats</span>
               </button>
 
-              <button 
+              <button
                 onClick={() => {
                   setIsClientInteractModalOpen(false);
                   setEditingPatientId(interactClient.id);
@@ -9438,7 +9456,7 @@ export default function SystemPage() {
                 <span className="text-[11px] font-bold text-on-surface mt-1">Perfil</span>
               </button>
 
-              <button 
+              <button
                 onClick={() => {
                   setIsClientInteractModalOpen(false);
                   if (interactAppointmentId) {
@@ -9462,15 +9480,15 @@ export default function SystemPage() {
                 className="flex flex-col items-center justify-center p-2 rounded-2xl hover:bg-surface transition-all cursor-pointer min-h-[70px]"
               >
                 <span className="material-symbols-outlined text-primary text-2xl">edit_calendar</span>
-                <span className="text-[11px] font-bold text-on-surface mt-1">Editar<br/>Agenda</span>
+                <span className="text-[11px] font-bold text-on-surface mt-1">Editar<br />Agenda</span>
               </button>
 
-              <button 
+              <button
                 onClick={() => {
                   setIsClientInteractModalOpen(false);
                   if (!interactAppointmentId) {
-                     showAlert('Nenhum agendamento selecionado para exclusão.');
-                     return;
+                    showAlert('Nenhum agendamento selecionado para exclusão.');
+                    return;
                   }
                   showConfirm(`Deseja realmente cancelar este agendamento de ${interactClient.nome}?`, async () => {
                     try {
@@ -9487,7 +9505,7 @@ export default function SystemPage() {
                 className="flex flex-col items-center justify-center p-2 rounded-2xl hover:bg-surface transition-all cursor-pointer min-h-[70px]"
               >
                 <span className="material-symbols-outlined text-error text-2xl">event_busy</span>
-                <span className="text-[11px] font-bold text-error mt-1">Cancelar<br/>Agenda</span>
+                <span className="text-[11px] font-bold text-error mt-1">Cancelar<br />Agenda</span>
               </button>
             </div>
 
@@ -9497,7 +9515,7 @@ export default function SystemPage() {
                 <p className="text-[10px] text-on-surface-variant font-bold text-center uppercase tracking-wider">
                   Este é um serviço provido pelo Whats. Requer conexão com a internet.
                 </p>
-                
+
                 <a
                   href={`https://wa.me/55${(interactClient.telefone || '').replace(/\D/g, '')}`}
                   target="_blank"
@@ -9515,7 +9533,7 @@ export default function SystemPage() {
                     const apptDateStr = targetAppt?.data ? targetAppt.data.split('-').reverse().join('/') : new Date().toLocaleDateString('pt-BR');
                     const apptTimeStr = targetAppt?.hora || new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
                     const apptProc = targetAppt?.procedimento || 'Procedimento';
-                    
+
                     return mensagensPredefinidas.map(msg => (
                       <a
                         key={msg.id}
@@ -9526,8 +9544,8 @@ export default function SystemPage() {
                         className="w-full text-left py-2.5 px-3 hover:bg-surface rounded-xl font-bold text-primary flex items-center gap-2"
                       >
                         <span className="material-symbols-outlined text-emerald-500 text-[18px]">
-                          {msg.trigger_type === 'Agenda' ? 'notifications' : 
-                           msg.trigger_type === 'Aniversário' ? 'cake' : 'quickreply'}
+                          {msg.trigger_type === 'Agenda' ? 'notifications' :
+                            msg.trigger_type === 'Aniversário' ? 'cake' : 'quickreply'}
                         </span>
                         {msg.title}
                       </a>

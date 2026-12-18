@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS public.appointments (
     patient_name TEXT NOT NULL,
     patient_avatar TEXT,
     procedure TEXT NOT NULL,
-    status TEXT NOT NULL CHECK (status IN ('Confirmado', 'Em Atendimento', 'Finalizado', 'Pendente')) DEFAULT 'Confirmado',
+    status TEXT NOT NULL CHECK (status IN ('Confirmado', 'Em Atendimento', 'Finalizado', 'Pendente', 'Cancelado')) DEFAULT 'Confirmado',
     professional TEXT NOT NULL,
     category TEXT NOT NULL CHECK (category IN ('Estética', 'Injetáveis', 'Consulta')),
     notes TEXT,

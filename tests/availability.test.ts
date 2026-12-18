@@ -88,4 +88,12 @@ describe('getAvailableSlots', () => {
     const slots = getAvailableSlots({ ...baseParams, durationMin: 60, appointments: [], blocks: [], startMinutesFromMidnight: 8 * 60, endMinutesFromMidnight: 9 * 60 });
     expect(slots).toEqual(['08:00']);
   });
+
+  it('libera slot quando o agendamento esta com status Cancelado', () => {
+    const appointments: Agendamento[] = [
+      { id: 'a1', hora: '08:00', clienteNome: 'Cliente Teste', procedimento: 'Manicure', status: 'Cancelado', profissional: 'Gabriela Almeida', categoria: 'Estética', data: '2026-11-03' },
+    ];
+    const slots = getAvailableSlots({ ...baseParams, appointments, blocks: [], startMinutesFromMidnight: 8 * 60, endMinutesFromMidnight: 9 * 60 });
+    expect(slots).toEqual(['08:00', '08:30']);
+  });
 });

@@ -80,7 +80,7 @@ export interface Cliente {
   pronome?: string;
 }
 
-export type AgendamentoStatus = 'Confirmado' | 'Em Atendimento' | 'Finalizado' | 'Pendente';
+export type AgendamentoStatus = 'Confirmado' | 'Em Atendimento' | 'Finalizado' | 'Pendente' | 'Cancelado';
 export type AgendamentoCategoria = 'Estética' | 'Consulta';
 
 export interface Agendamento {

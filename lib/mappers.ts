@@ -493,6 +493,8 @@ export const getAppointmentColorClass = (status: string, notas: string = ''): st
       return 'bg-cyan-50/90 border-cyan-500 text-cyan-800 hover:bg-cyan-100/90';
     case 'Confirmado':
       return 'bg-amber-50/90 border-amber-500 text-amber-800 hover:bg-amber-100/90';
+    case 'Cancelado':
+      return 'bg-rose-50/90 border-rose-500 text-rose-800 hover:bg-rose-100/90';
     case 'Pendente':
     default:
       return 'bg-slate-50/90 border-slate-400 text-slate-700 hover:bg-slate-100/90';

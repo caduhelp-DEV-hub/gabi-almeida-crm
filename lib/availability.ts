@@ -75,6 +75,7 @@ const hasAppointmentConflict = (
   excludeId?: string
 ): boolean => {
   return appointments.some(a => {
+    if (a.status === 'Cancelado') return false;
     if (a.data !== date) return false;
     if (a.profissional !== profissional) return false;
     if (excludeId && a.id === excludeId) return false;
